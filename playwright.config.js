@@ -65,7 +65,13 @@ export default defineConfig({
   projects: [
     {
       name: 'journeys',
-      testIgnore: '**/zap/**'
+      testIgnore: ['**/zap/**', '**/logs/**']
+    },
+    // Reads the app logs once every journey has written to them
+    {
+      name: 'logs',
+      testMatch: '**/logs/**',
+      dependencies: ['journeys']
     },
     ...(zapProxyApiUrl
       ? [
@@ -85,6 +91,13 @@ export default defineConfig({
       url: entraStub.discoveryUri,
       reuseExistingServer: true,
       // The first run pulls the image
+      timeout: 300000
+    },
+    {
+      // Shared session store for the two-task journeys (CI starts it first)
+      command: 'docker compose up redis',
+      port: 6379,
+      reuseExistingServer: true,
       timeout: 300000
     },
     ...Object.values(appInstances).map((instance) => ({

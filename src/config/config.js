@@ -201,6 +201,12 @@ export const config = convict({
         nullable: true,
         default: isProduction ? 'form_post' : null,
         env: 'ENTRA_RESPONSE_MODE'
+      },
+      earlyRefreshMs: {
+        doc: 'Refresh the access token when it is this close to expiry. The e2e tests set it above the token lifetime to refresh on every request',
+        format: 'nat',
+        default: 60_000,
+        env: 'ENTRA_EARLY_REFRESH_MS'
       }
     },
     clientSecret: {

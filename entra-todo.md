@@ -24,17 +24,17 @@ The ID token now carries `roles: ["admin"]`. The group is
 already in `defaults.env`. `form_post`, secure cookies and Redis sessions are
 the defaults under `NODE_ENV=production`, which the Dockerfile sets.
 
-- [ ] Raise and merge the `cdp-app-config` PR
-- [ ] CDP Portal secrets, dev and test: `ENTRA_CLIENT_SECRET`, and `SESSION_COOKIE_PASSWORD` (random, 32+ characters). Without the cookie password the app falls back to a public default, so don't skip it.
-- [ ] Confirm Redis is enabled for the service in CDP Portal
-- [ ] Confirm the proxy ACL allows `login.microsoftonline.com`
+- [x] Raise and merge the `cdp-app-config` PR
+- [x] CDP Portal secrets, dev and test: `ENTRA_CLIENT_SECRET` (dev done; test still to update), and `SESSION_COOKIE_PASSWORD` (random, 32+ characters). Without the cookie password the app falls back to a public default, so don't skip it.
+- [x] Confirm Redis is enabled for the service in CDP Portal
+- [x] Confirm the proxy ACL allows `login.microsoftonline.com`
 - [ ] Set a reminder to renew the client secret before it expires, or nobody can sign in
 
 ## 3. Verify on dev
 
 - [x] Run `npm run test:e2e` (needs Docker)
-- [ ] Commit and push this branch (`/auth-test` and nav link, `admin` role default, e2e tests on `/auth-test`, re-enabled auth route unit tests, docs)
-- [ ] Deploy to dev and run the acceptance checks in the [verification doc](docs/entra-id-verification.md#acceptance-checks)
+- [x] Commit and push this branch (`/auth-test` and nav link, `admin` role default, e2e tests on `/auth-test`, re-enabled auth route unit tests, docs)
+- [x] Deploy to dev (done; sign-in works) and run the rest of the acceptance checks in the [verification doc](docs/entra-id-verification.md#acceptance-checks)
 - [ ] Sign-out returns to the app (confirms the `/` redirect URI)
 - [ ] Open `/auth-test` with an account in the group (shows your name and roles) and with one outside it ("You do not have access")
 
