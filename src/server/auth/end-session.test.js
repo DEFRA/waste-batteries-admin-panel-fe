@@ -20,7 +20,12 @@ describe('#buildEndSessionUrl', () => {
       Response.json({ end_session_endpoint: 'https://login.example/logout' })
     )
 
-    const url = new URL(await buildEndSessionUrl('id-token'))
+    const url = new URL(
+      await buildEndSessionUrl({
+        idToken: 'id-token',
+        loginHint: 'login-hint'
+      })
+    )
 
     expect(url.origin + url.pathname).toBe('https://login.example/logout')
     expect(url.searchParams.get('client_id')).toBe('local-client-id')
@@ -28,9 +33,10 @@ describe('#buildEndSessionUrl', () => {
       'http://localhost:3000/'
     )
     expect(url.searchParams.get('id_token_hint')).toBe('id-token')
+    expect(url.searchParams.get('logout_hint')).toBe('login-hint')
   })
 
-  test('Should leave out the hint when there is no ID token', async () => {
+  test('Should leave out the hints when there are none', async () => {
     mockDiscovery(
       Response.json({ end_session_endpoint: 'https://login.example/logout' })
     )
@@ -38,6 +44,7 @@ describe('#buildEndSessionUrl', () => {
     const url = new URL(await buildEndSessionUrl())
 
     expect(url.searchParams.has('id_token_hint')).toBe(false)
+    expect(url.searchParams.has('logout_hint')).toBe(false)
   })
 
   test('Should only fetch discovery once', async () => {

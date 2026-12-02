@@ -29,7 +29,7 @@ async function getEndSessionEndpoint() {
  * The Entra URL that ends the user's Entra session (RP-initiated logout) and
  * then returns them to postSignOutPath.
  */
-export async function buildEndSessionUrl(idToken) {
+export async function buildEndSessionUrl({ idToken, loginHint } = {}) {
   const { clientId, externalBaseUrl } = config.get('auth.oidc')
   const url = new URL(await getEndSessionEndpoint())
 
@@ -38,9 +38,13 @@ export async function buildEndSessionUrl(idToken) {
     'post_logout_redirect_uri',
     new URL(postSignOutPath, externalBaseUrl).toString()
   )
-  // Without the hint Entra asks the user which account to sign out of
   if (idToken) {
     url.searchParams.set('id_token_hint', idToken)
+  }
+  // Entra ignores id_token_hint for account selection; without logout_hint
+  // it asks the user which account to sign out of
+  if (loginHint) {
+    url.searchParams.set('logout_hint', loginHint)
   }
 
   return url.toString()

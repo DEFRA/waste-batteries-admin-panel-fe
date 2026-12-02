@@ -74,13 +74,15 @@ export async function signOutController(request, h) {
     return h.redirect(postSignOutPath)
   }
 
-  const { sessionId, idToken } = request.auth.credentials
+  const { sessionId, idToken, loginHint } = request.auth.credentials
   await request.server.app.cache.drop(sessionId)
 
   // Signed out of the service either way; ending the Entra session as well
   // stops the next sign-in going straight through without a prompt
   try {
-    const response = h.redirect(await buildEndSessionUrl(idToken))
+    const response = h.redirect(
+      await buildEndSessionUrl({ idToken, loginHint })
+    )
     logAuthEvent(request, LOGOUT_EVENT, SUCCEEDED)
     return response
   } catch {

@@ -186,7 +186,8 @@ describe('auth routes', () => {
 
       const { statusCode, headers } = await signOut({
         sessionId: 'session-1',
-        idToken: 'id-token'
+        idToken: 'id-token',
+        loginHint: 'login-hint'
       })
 
       expect(statusCode).toBe(302)
@@ -195,7 +196,8 @@ describe('auth routes', () => {
       expect(Object.fromEntries(location.searchParams)).toEqual({
         client_id: 'local-client-id',
         post_logout_redirect_uri: 'http://localhost:3000/',
-        id_token_hint: 'id-token'
+        id_token_hint: 'id-token',
+        logout_hint: 'login-hint'
       })
       expect(await server.app.cache.get('session-1')).toBeNull()
 
