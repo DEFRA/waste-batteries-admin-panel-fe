@@ -1,0 +1,47 @@
+{% extends 'layouts/page.njk' %}
+
+{% from "govuk/components/back-link/macro.njk" import govukBackLink %}
+{% from "govuk/components/table/macro.njk" import govukTable %}
+{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+
+{% block beforeContent %}
+  {{ govukBackLink({ text: "Back", href: "/obligations" }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <span class="govuk-caption-l">{{ schemeName }}</span>
+      <h1 class="govuk-heading-xl">{{ heading }}</h1>
+
+      <p class="govuk-heading-m">{{ obligation }} tonnes</p>
+
+      <p class="govuk-body">The compliance scheme must use battery evidence notes to show it has collected, treated and recycled this amount of waste portable batteries in {{ year }}.</p>
+
+      <h2 class="govuk-heading-m">How this was calculated</h2>
+
+      <p class="govuk-body">The indicative obligation is {{ percentage }}% of the average weight of batteries placed on the market over the current year and previous {{ previousYears }} years.</p>
+
+      {% if hasEstimate %}
+        <p class="govuk-body">This year's total is estimated using the data submitted so far.</p>
+      {% endif %}
+
+      {{ govukTable({
+        head: [
+          { text: "Year" },
+          { text: "Weight placed on market (tonnes)", format: "numeric" }
+        ],
+        rows: rows
+      }) }}
+
+      <h3 class="govuk-heading-s">Calculation</h3>
+
+      {{ govukSummaryList({
+        rows: [
+          { key: { text: "Average weight" }, value: { text: averageCalculation } },
+          { key: { text: "Indicative obligation" }, value: { text: obligationCalculation } }
+        ]
+      }) }}
+    </div>
+  </div>
+{% endblock %}
