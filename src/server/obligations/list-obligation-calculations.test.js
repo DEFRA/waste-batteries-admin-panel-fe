@@ -1,36 +1,13 @@
 import { vi } from 'vitest'
 
 import {
-  bearerTokenForObligations,
   listObligationCalculations,
   ObligationsApiError
 } from './list-obligation-calculations.js'
 
-function jwt(payload) {
-  return `header.${Buffer.from(JSON.stringify(payload)).toString('base64url')}.sig`
-}
-
 describe('#listObligationCalculations', () => {
   afterEach(() => {
     vi.restoreAllMocks()
-  })
-
-  test('Should send the ID token when the access token is for Microsoft Graph', () => {
-    const accessToken = jwt({
-      aud: '00000003-0000-0000-c000-000000000000'
-    })
-
-    expect(
-      bearerTokenForObligations({ accessToken, idToken: 'id-token' })
-    ).toBe('id-token')
-  })
-
-  test('Should send the access token from the local Entra stub', () => {
-    const accessToken = jwt({ aud: 'default' })
-
-    expect(
-      bearerTokenForObligations({ accessToken, idToken: 'id-token' })
-    ).toBe(accessToken)
   })
 
   test('Should send the Entra access token to the obligations service', async () => {

@@ -187,13 +187,9 @@ export const config = convict({
         env: 'APP_BASE_URL'
       },
       scope: {
-        doc: 'Space-separated scopes requested at sign-in',
+        doc: 'Space-separated scopes requested at sign-in. The obligations API requires the access token for api://<client-id>/Obligations.Read',
         format: String,
-        // user.read is Microsoft Graph. The obligations page does not send that
-        // access token: a Graph token's audience is Graph, not this app.
-        // Requesting api://<client-id>/Obligations.Read here instead fails
-        // sign-in until that API is exposed on the app registration.
-        default: 'openid profile email offline_access user.read',
+        default: `openid profile email offline_access api://${process.env.ENTRA_CLIENT_ID || 'local-client-id'}/Obligations.Read`,
         env: 'ENTRA_SCOPES'
       },
       responseMode: {

@@ -98,13 +98,10 @@ describe('#obligationCalculations', () => {
     )
   })
 
-  test('Should send the ID token when sign-in returned a Graph access token', async () => {
+  test('Should send the access token and not the ID token', async () => {
     const fetchMock = vi
       .spyOn(globalThis, 'fetch')
       .mockResolvedValue(Response.json([]))
-    const accessToken = `header.${Buffer.from(
-      JSON.stringify({ aud: '00000003-0000-0000-c000-000000000000' })
-    ).toString('base64url')}.sig`
 
     await server.inject({
       ...asAdmin('/obligation-calculations?compliancePeriodYear=2024'),
@@ -115,14 +112,14 @@ describe('#obligationCalculations', () => {
           displayName: 'Test Admin',
           email: 'test@example.com',
           scope: ['admin'],
-          accessToken,
+          accessToken: 'access-token',
           idToken: 'id-token'
         }
       }
     })
 
     expect(fetchMock.mock.calls[0][1].headers.authorization).toBe(
-      'Bearer id-token'
+      'Bearer access-token'
     )
   })
 

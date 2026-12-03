@@ -9,34 +9,6 @@ export class ObligationsApiError extends Error {
   }
 }
 
-const graphAudiences = new Set([
-  '00000003-0000-0000-c000-000000000000',
-  'https://graph.microsoft.com'
-])
-
-// user.read makes the access token a Microsoft Graph token. The obligations
-// service cannot verify that. The ID token from the same sign-in is for this
-// app (audience is the client id) and carries the admin role.
-export function bearerTokenForObligations({ accessToken, idToken } = {}) {
-  if (idToken && graphAudiences.has(jwtAudience(accessToken))) {
-    return idToken
-  }
-  return accessToken
-}
-
-function jwtAudience(token) {
-  const payload = token?.split('.')[1]
-  if (!payload) {
-    return null
-  }
-  try {
-    const json = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'))
-    return typeof json.aud === 'string' ? json.aud : null
-  } catch {
-    return null
-  }
-}
-
 function obligationsUrl({ compliancePeriodYear, schemeOrgId }) {
   const url = new URL(
     '/obligation-calculations',
@@ -69,8 +41,8 @@ function failureMessage(statusCode, problem) {
 }
 
 /**
- * Lists obligation calculations. Pass the token from bearerTokenForObligations.
- * The obligations service accepts that Entra token, or a Defra ID token.
+ * Lists obligation calculations. Pass the signed-in user's access token.
+ * The obligations service requires scp Obligations.Read on an Entra token.
  * @param {{ accessToken: string, compliancePeriodYear: string, schemeOrgId?: string, traceId?: string }} query
  */
 export async function listObligationCalculations({

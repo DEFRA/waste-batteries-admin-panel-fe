@@ -1,9 +1,6 @@
 import { getTraceId } from '@defra/hapi-tracing'
 
-import {
-  bearerTokenForObligations,
-  listObligationCalculations
-} from '#/server/obligations/list-obligation-calculations.js'
+import { listObligationCalculations } from '#/server/obligations/list-obligation-calculations.js'
 
 const pageHeading = 'Obligation calculations'
 
@@ -60,7 +57,7 @@ export const obligationCalculationsController = {
       )
     }
 
-    const accessToken = bearerTokenForObligations(request.auth.credentials)
+    const accessToken = request.auth.credentials.accessToken
     if (!accessToken) {
       return h.view(
         'obligation-calculations/index',
