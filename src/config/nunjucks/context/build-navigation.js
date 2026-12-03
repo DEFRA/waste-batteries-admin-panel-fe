@@ -11,6 +11,11 @@ export function buildNavigation(request) {
       current: request?.path === '/about'
     },
     {
+      text: 'Obligation calculations',
+      href: '/obligation-calculations',
+      current: request?.path === '/obligation-calculations'
+    },
+    {
       text: 'Auth test',
       href: '/auth-test',
       current: request?.path === '/auth-test'

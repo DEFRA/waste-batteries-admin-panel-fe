@@ -189,9 +189,10 @@ export const config = convict({
       scope: {
         doc: 'Space-separated scopes requested at sign-in',
         format: String,
-        // user.read (Microsoft Graph) is not used yet: nothing calls Graph. To
-        // call a backend, swap it for the api://<client-id>/<scope> exposed on
-        // the App Registration (see README "App Registration")
+        // user.read is Microsoft Graph. The obligations page does not send that
+        // access token: a Graph token's audience is Graph, not this app.
+        // Requesting api://<client-id>/Obligations.Read here instead fails
+        // sign-in until that API is exposed on the app registration.
         default: 'openid profile email offline_access user.read',
         env: 'ENTRA_SCOPES'
       },
@@ -269,6 +270,14 @@ export const config = convict({
       format: String,
       default: 'x-cdp-request-id',
       env: 'TRACING_HEADER'
+    }
+  },
+  obligationsApi: {
+    url: {
+      doc: 'Base URL of waste-batteries-obligations-be, no trailing slash',
+      format: 'url',
+      default: 'http://localhost:8087',
+      env: 'OBLIGATIONS_API_URL'
     }
   }
 })

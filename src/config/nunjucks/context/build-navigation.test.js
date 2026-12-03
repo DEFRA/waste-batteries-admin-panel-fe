@@ -21,6 +21,11 @@ describe('#buildNavigation', () => {
       },
       {
         current: false,
+        text: 'Obligation calculations',
+        href: '/obligation-calculations'
+      },
+      {
+        current: false,
         text: 'Auth test',
         href: '/auth-test'
       }
@@ -38,6 +43,11 @@ describe('#buildNavigation', () => {
         current: false,
         text: 'About',
         href: '/about'
+      },
+      {
+        current: false,
+        text: 'Obligation calculations',
+        href: '/obligation-calculations'
       },
       {
         current: false,

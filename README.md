@@ -185,15 +185,16 @@ The code is in [src/server/plugins/auth.js](src/server/plugins/auth.js),
 
 #### Configuration
 
-| Variable              | Purpose                                                                                                                                                  |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ENTRA_CLIENT_ID`     | App Registration client (application) ID                                                                                                                 |
-| `ENTRA_CLIENT_SECRET` | App Registration client secret. A CDP secret, never in `cdp-app-config`. Required in production; the app will not start without it                       |
-| `ENTRA_DISCOVERY_URI` | `https://login.microsoftonline.com/<tenant-id>/v2.0/.well-known/openid-configuration`. Defaults to the [local Entra stub](#signing-in-locally-and-in-ci) |
-| `APP_BASE_URL`        | Public base URL; the callback is `<APP_BASE_URL>/auth/callback`                                                                                          |
-| `ENTRA_SCOPES`        | Defaults to `openid profile email offline_access user.read`. See [App Registration](#app-registration) before calling a backend                          |
-| `ENTRA_REQUIRED_ROLE` | App role needed on every route that does not opt out. Defaults to `admin`; must match the role value on the App Registration (case-sensitive)            |
-| `ENTRA_RESPONSE_MODE` | `form_post` in production (needs HTTPS), omitted locally                                                                                                 |
+| Variable              | Purpose                                                                                                                                                                                                                               |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ENTRA_CLIENT_ID`     | App Registration client (application) ID                                                                                                                                                                                              |
+| `ENTRA_CLIENT_SECRET` | App Registration client secret. A CDP secret, never in `cdp-app-config`. Required in production; the app will not start without it                                                                                                    |
+| `ENTRA_DISCOVERY_URI` | `https://login.microsoftonline.com/<tenant-id>/v2.0/.well-known/openid-configuration`. Defaults to the [local Entra stub](#signing-in-locally-and-in-ci)                                                                              |
+| `APP_BASE_URL`        | Public base URL; the callback is `<APP_BASE_URL>/auth/callback`                                                                                                                                                                       |
+| `ENTRA_SCOPES`        | Defaults to `openid profile email offline_access user.read`. Leave this unless the app registration exposes `api://<client-id>/Obligations.Read`. See [App Registration](#app-registration) |
+| `OBLIGATIONS_API_URL` | Base URL of waste-batteries-obligations-be. Defaults to `http://localhost:8087`                                                                                                                                                       |
+| `ENTRA_REQUIRED_ROLE` | App role needed on every route that does not opt out. Defaults to `admin`; must match the role value on the App Registration (case-sensitive)                                                                                         |
+| `ENTRA_RESPONSE_MODE` | `form_post` in production (needs HTTPS), omitted locally                                                                                                                                                                              |
 
 In CDP, set `ENTRA_CLIENT_ID`, `ENTRA_DISCOVERY_URI` and `APP_BASE_URL` per
 environment in `cdp-app-config`, and `ENTRA_CLIENT_SECRET` and
@@ -226,11 +227,18 @@ Registration for this service, set up through ServiceNow. It needs:
 To check a user's access, sign in and open `/auth-test` (in the nav): it shows
 their name and roles, or "You do not have access".
 
-Before the app calls a backend with the user's access token, the App
-Registration also needs `requestedAccessTokenVersion: 2` and a custom scope
-exposed under "Expose an API" (for example `api://<client-id>/<scope>`), and
-`ENTRA_SCOPES` must request that scope in place of `user.read`. Otherwise the
-access token is a Microsoft Graph token, which a backend cannot verify.
+The obligation calculations page calls waste-batteries-obligations-be with
+the signed-in user's Entra token. Sign-in stays on `user.read`, the same
+scopes as before this page existed. That access token is for Microsoft Graph,
+so the page sends the ID token instead: its audience is this app's client id
+and it already carries the `admin` role. The obligations service accepts that
+audience, or a Defra ID token, on `GET /obligation-calculations`.
+
+Requesting `api://<client-id>/Obligations.Read` at sign-in is not required for
+this. Entra rejects the whole login with `AADSTS500011` until that API is
+exposed on the app registration, which `defradev` has not done. Set
+`ENTRA_SCOPES` to that scope only after it exists; the page then sends the
+access token, because that token is no longer a Graph token.
 
 #### Signing in locally and in CI
 

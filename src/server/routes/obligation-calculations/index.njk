@@ -1,0 +1,83 @@
+{% extends 'layouts/page.njk' %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/table/macro.njk" import govukTable %}
+
+{% block content %}
+  {{ appHeading({
+    text: heading
+  }) }}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      {% if error %}
+        {{ govukErrorSummary({
+          titleText: "There is a problem",
+          errorList: [
+            {
+              text: error,
+              href: "#compliance-period-year"
+            }
+          ]
+        }) }}
+      {% endif %}
+
+      <form method="get" action="/obligation-calculations" novalidate>
+        {{ govukInput({
+          id: "compliance-period-year",
+          name: "compliancePeriodYear",
+          label: {
+            text: "Compliance year",
+            classes: "govuk-label--m"
+          },
+          hint: {
+            text: "For example, 2024"
+          },
+          value: compliancePeriodYear,
+          classes: "govuk-input--width-4",
+          inputmode: "numeric",
+          spellcheck: false,
+          errorMessage: error and {
+            text: error
+          }
+        }) }}
+
+        {{ govukInput({
+          id: "scheme-org-id",
+          name: "schemeOrgId",
+          label: {
+            text: "Scheme"
+          },
+          hint: {
+            text: "Optional. Leave this blank for every scheme in that year."
+          },
+          value: schemeOrgId,
+          spellcheck: false
+        }) }}
+
+        {{ govukButton({
+          text: "Show calculations"
+        }) }}
+      </form>
+
+      {% if calculations and calculations.length === 0 %}
+        <p class="govuk-body">No calculations for this year.</p>
+      {% elif rows.length > 0 %}
+        {{ govukTable({
+          caption: "Obligation calculations",
+          captionClasses: "govuk-table__caption--m",
+          firstCellIsHeader: true,
+          head: [
+            { text: "Scheme" },
+            { text: "Year" },
+            { text: "Obligation (tonnes)" },
+            { text: "Version" },
+            { text: "Status" }
+          ],
+          rows: rows
+        }) }}
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

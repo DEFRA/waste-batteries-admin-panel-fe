@@ -17,6 +17,16 @@ The ID token now carries `roles: ["admin"]`. The group is
 - [x] Check locally: `node --env-file=.env scratch/whoami-server.js`, sign out of Entra and open <http://localhost:3003/whoami> in a private window. `idTokenClaims.roles` should hold the role.
 - [x] Check access: `npm run dev`, then sign in at <http://localhost:3003/auth-test>; it shows your name and roles
 
+## 1b. API scope for the obligations service
+
+The obligations list sends the user's access token to
+`waste-batteries-obligations-be`. That token must be for this app, not Microsoft Graph.
+
+- [ ] On the App Registration, set `requestedAccessTokenVersion` to `2`
+- [ ] Expose an API: Application ID URI `api://4fe546c9-6e83-4503-8c5a-3ac7477afd88`, scope `Obligations.Read` (admins consent)
+- [ ] Confirm an access token for that scope has `aud` of `api://4fe546c9-6e83-4503-8c5a-3ac7477afd88` or the client id, and `roles` includes `admin`
+- [ ] Allow `waste-batteries-obligations-be` outbound to `login.microsoftonline.com` (it reads Entra's signing keys through the CDP proxy)
+
 ## 2. CDP dev and test
 
 `cdp-app-config` branch `eb-181-epr-entra-id` sets `ENTRA_CLIENT_ID`,

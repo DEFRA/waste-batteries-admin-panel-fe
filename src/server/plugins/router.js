@@ -3,6 +3,7 @@ import { authTest } from '../routes/auth-test/index.js'
 import { authRoutes } from '../routes/auth/index.js'
 import { health } from '../routes/health/index.js'
 import { home } from '../routes/home/index.js'
+import { obligationCalculations } from '../routes/obligation-calculations/index.js'
 
 export const router = {
   plugin: {
@@ -12,7 +13,13 @@ export const router = {
       await server.register([health])
 
       // Application specific routes, add your own routes here
-      await server.register([home, about, authTest, authRoutes])
+      await server.register([
+        home,
+        about,
+        obligationCalculations,
+        authTest,
+        authRoutes
+      ])
     }
   }
 }
