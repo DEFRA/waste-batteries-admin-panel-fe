@@ -21,25 +21,25 @@ Do not put the client secret in this repo, in a ticket, or in a screenshot.
 
 ### Where to look
 
-| | |
-| --- | --- |
-| Security group `AG-WASTE-BATTERIES-ADMIN` | [Group overview](https://entra.microsoft.com/#view/Microsoft_AAD_IAM/GroupDetailsMenuBlade/~/Overview/groupId/afb60e05-2cb3-4be3-837d-c371d3fd2ef4/menuId/) |
-| Enterprise application | [Overview](https://entra.microsoft.com/#view/Microsoft_AAD_IAM/ManagedAppMenuBlade/~/Overview/objectId/b77998c1-d366-4243-8289-188be7043f5f/appId/4fe546c9-6e83-4503-8c5a-3ac7477afd88) |
-| App registration | [Overview](https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationMenuBlade/~/Overview/appId/4fe546c9-6e83-4503-8c5a-3ac7477afd88/isMSAApp~/false) |
+|                                           |                                                                                                                                                                                         |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Security group `AG-WASTE-BATTERIES-ADMIN` | [Group overview](https://entra.microsoft.com/#view/Microsoft_AAD_IAM/GroupDetailsMenuBlade/~/Overview/groupId/afb60e05-2cb3-4be3-837d-c371d3fd2ef4/menuId/)                             |
+| Enterprise application                    | [Overview](https://entra.microsoft.com/#view/Microsoft_AAD_IAM/ManagedAppMenuBlade/~/Overview/objectId/b77998c1-d366-4243-8289-188be7043f5f/appId/4fe546c9-6e83-4503-8c5a-3ac7477afd88) |
+| App registration                          | [Overview](https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationMenuBlade/~/Overview/appId/4fe546c9-6e83-4503-8c5a-3ac7477afd88/isMSAApp~/false)                   |
 
 ![Group AG-WASTE-BATTERIES-ADMIN](entra/group-overview.png)
 
 ![Enterprise application waste-batteries-admin-panel-fe](entra/enterprise-application.png)
 
-| | |
-| --- | --- |
-| Tenant | defradev (`O365_DEFRADEV`), `6f504113-6b64-43f2-ade9-242e05780007` |
-| Display name | `waste-batteries-admin-panel-fe` |
-| Application (client) ID | `4fe546c9-6e83-4503-8c5a-3ac7477afd88` |
-| Application ID URI | `api://4fe546c9-6e83-4503-8c5a-3ac7477afd88` |
-| App role value | `admin` (case-sensitive) |
-| Group | `AG-WASTE-BATTERIES-ADMIN`, object ID `afb60e05-2cb3-4be3-837d-c371d3fd2ef4` |
-| Delegated scopes | `Obligations.Read`, `Submissions.Write` |
+|                         |                                                                              |
+| ----------------------- | ---------------------------------------------------------------------------- |
+| Tenant                  | defradev (`O365_DEFRADEV`), `6f504113-6b64-43f2-ade9-242e05780007`           |
+| Display name            | `waste-batteries-admin-panel-fe`                                             |
+| Application (client) ID | `4fe546c9-6e83-4503-8c5a-3ac7477afd88`                                       |
+| Application ID URI      | `api://4fe546c9-6e83-4503-8c5a-3ac7477afd88`                                 |
+| App role value          | `admin` (case-sensitive)                                                     |
+| Group                   | `AG-WASTE-BATTERIES-ADMIN`, object ID `afb60e05-2cb3-4be3-837d-c371d3fd2ef4` |
+| Delegated scopes        | `Obligations.Read`, `Submissions.Write`                                      |
 
 ### App role and group assignment
 
@@ -82,10 +82,10 @@ For each scope, on **Expose an API**, choose **Add a scope**:
 3. State: **Enabled**.
 4. **Add scope**.
 
-| Scope | Admin consent display name | Admin consent description |
-| --- | --- | --- |
-| `Obligations.Read` | Read obligation calculations | Read obligation calculations |
-| `Submissions.Write` | Save submissions | Allows user to save submissions |
+| Scope               | Admin consent display name   | Admin consent description       |
+| ------------------- | ---------------------------- | ------------------------------- |
+| `Obligations.Read`  | Read obligation calculations | Read obligation calculations    |
+| `Submissions.Write` | Save submissions             | Allows user to save submissions |
 
 The blade is the same for any scope on this API. This screenshot was taken
 while adding `Submissions.Write`. `Obligations.Read` is the row behind it.
@@ -137,20 +137,20 @@ this request again for them. For another scope, copy the request and update the 
 
 The registration, role and group already exist. Ask only for the consent grant.
 
-| Field | Value |
-| --- | --- |
-| Confirm your requirement | App registration config update |
-| Tenant | DefraDev |
-| Application display name | `waste-batteries-admin-panel-fe` |
-| Client ID | `4fe546c9-6e83-4503-8c5a-3ac7477afd88` |
-| Redirect URI | none required |
-| Additional PI permissions required | `waste-batteries-admin-panel-fe` - delegated - `Submissions.Write` |
-| Users with app roles | none required |
-| App role | `admin` already exists. Do not create another |
-| Implicit grant | No token required |
-| Azure AD security group name | none required |
-| Group description | none required. Existing group `AG-WASTE-BATTERIES-ADMIN`. Do not create a new group. |
-| Additional information | The app registration already exists. Please do not create an app, role, group, redirect URI, or implicit grant.  On App registrations → waste-batteries-admin-panel-fe → API permissions, the delegated permission Submissions.Write (api://4fe546c9-6e83-4503-8c5a-3ac7477afd88/Submissions.Write) is already added and shows "Not granted for O365_DEFRADEV".  Please click "Grant admin consent for O365_DEFRADEV" so that row shows Granted. Leave the existing Microsoft Graph User.Read permission as it is. |
+| Field                              | Value                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Confirm your requirement           | App registration config update                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Tenant                             | DefraDev                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Application display name           | `waste-batteries-admin-panel-fe`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| Client ID                          | `4fe546c9-6e83-4503-8c5a-3ac7477afd88`                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Redirect URI                       | none required                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Additional PI permissions required | `waste-batteries-admin-panel-fe` - delegated - `Submissions.Write`                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Users with app roles               | none required                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| App role                           | `admin` already exists. Do not create another                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Implicit grant                     | No token required                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| Azure AD security group name       | none required                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Group description                  | none required. Existing group `AG-WASTE-BATTERIES-ADMIN`. Do not create a new group.                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| Additional information             | The app registration already exists. Please do not create an app, role, group, redirect URI, or implicit grant. On App registrations → waste-batteries-admin-panel-fe → API permissions, the delegated permission Submissions.Write (api://4fe546c9-6e83-4503-8c5a-3ac7477afd88/Submissions.Write) is already added and shows "Not granted for O365_DEFRADEV". Please click "Grant admin consent for O365_DEFRADEV" so that row shows Granted. Leave the existing Microsoft Graph User.Read permission as it is. |
 
 A sign-in that requests a scope which is not granted fails at Entra. Scopes
 that are already granted on that same sign-in fail with it.
