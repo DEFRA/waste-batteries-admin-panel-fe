@@ -144,6 +144,7 @@ npm run dev
 - [How sign-in works](#how-sign-in-works)
 - [Configuration](#configuration)
 - [App Registration](#app-registration)
+- [Entra setup](docs/entra-setup.md)
 - [CDP dev verification](docs/entra-id-verification.md)
 - [Signing in locally and in CI](#signing-in-locally-and-in-ci)
   - [Signing in locally](#signing-in-locally)
@@ -203,8 +204,10 @@ deploying.
 
 #### App Registration
 
-Each Entra tenant (`defradev` for dev and test, `defra` for prod) needs an App
-Registration for this service, set up through ServiceNow. It needs:
+Each Entra tenant (`defradev` for dev, test and perf-test, `defra` for prod)
+needs an App Registration for this service. The defradev registration, the
+`Obligations.Read` and `Submissions.Write` scopes, and the admin-consent request are in
+[Entra setup](docs/entra-setup.md). It needs:
 
 - **A client secret** ("Certificate Secret required: Yes"). It expires, usually
   after 12 months: request a new one and update the CDP secret before then, or
@@ -226,11 +229,14 @@ Registration for this service, set up through ServiceNow. It needs:
 To check a user's access, sign in and open `/auth-test` (in the nav): it shows
 their name and roles, or "You do not have access".
 
-Before the app calls a backend with the user's access token, the App
-Registration also needs `requestedAccessTokenVersion: 2` and a custom scope
-exposed under "Expose an API" (for example `api://<client-id>/<scope>`), and
-`ENTRA_SCOPES` must request that scope in place of `user.read`. Otherwise the
-access token is a Microsoft Graph token, which a backend cannot verify.
+The obligation calculations page calls waste-batteries-obligations-be with
+the signed-in user's Entra access token. Sign-in requests
+`api://<client-id>/Obligations.Read`. The obligations service accepts that
+access token when it has the `admin` role and `scp` of `Obligations.Read`, or
+a Defra ID token, on `GET /obligation-calculations`. An ID token is not sent
+and is refused. In defradev, admin consent has been granted for
+`Obligations.Read` and `Submissions.Write`. A sign-in that requests a scope
+without consent is rejected by Entra.
 
 #### Signing in locally and in CI
 
