@@ -1,6 +1,9 @@
 import Boom from '@hapi/boom'
 
-import { complianceYears } from '../obligations/compliance-schemes.js'
+import {
+  complianceSchemes,
+  complianceYears
+} from '../obligations/compliance-schemes.js'
 import { getIndicativeObligation } from './get-indicative-obligation.js'
 
 const formatTonnes = (tonnes) =>
@@ -37,12 +40,30 @@ export const obligationDetailController = {
       throw Boom.notFound()
     }
 
-    const calculation = await getIndicativeObligation(
-      year,
-      request.params.schemeId
-    )
+    let calculation
+    try {
+      calculation = await getIndicativeObligation({
+        accessToken: request.auth.credentials.accessToken,
+        compliancePeriodYear: year,
+        schemeOrgId: request.params.schemeId
+      })
+    } catch (error) {
+      request.logger.warn(
+        { statusCode: error.statusCode, detail: error.detail },
+        'Indicative obligation lookup failed'
+      )
+      throw Boom.badGateway(error.message)
+    }
     if (!calculation) {
-      throw Boom.notFound()
+      const heading = `No ${year} indicative obligation`
+      return h.view('obligation-detail/no-calculation', {
+        pageTitle: heading,
+        heading,
+        year,
+        schemeName: complianceSchemes.find(
+          ({ id }) => id === request.params.schemeId
+        )?.name
+      })
     }
 
     const { placedOnMarketByYear, parameters, obligationTonnes } = calculation
@@ -58,7 +79,11 @@ export const obligationDetailController = {
       pageTitle: heading,
       heading,
       year,
-      schemeName: calculation.schemeName,
+      // Local data has an empty schemeName; fall back to the hardcoded list
+      schemeName:
+        calculation.schemeName ||
+        complianceSchemes.find(({ id }) => id === calculation.schemeOrgId)
+          ?.name,
       obligation: formatTonnes(obligationTonnes),
       percentage,
       previousYears: parameters.windowYears - 1,

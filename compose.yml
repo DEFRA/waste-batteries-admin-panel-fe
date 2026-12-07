@@ -96,6 +96,7 @@ services:
       USE_SINGLE_INSTANCE_CACHE: true
       REDIS_TLS: false
       ENTRA_CLIENT_SECRET: local-client-secret
+      OBLIGATIONS_API_URL: http://host.docker.internal:8087
     networks:
       - cdp-tenant
 

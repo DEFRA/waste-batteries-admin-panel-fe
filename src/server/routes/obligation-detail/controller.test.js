@@ -1,3 +1,5 @@
+import { vi } from 'vitest'
+
 import { createServer } from '#/server/server.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 
@@ -7,9 +9,48 @@ const auth = {
     sessionId: 'sid',
     displayName: 'Test Admin',
     email: 'test@example.com',
-    scope: ['admin']
+    scope: ['admin'],
+    accessToken: 'access-token'
   }
 }
+
+const schemeOrgId = '674a1b2c3d4e5f6789012481'
+
+const calculation = (overrides) => ({
+  schemeOrgId,
+  schemeName: 'BatteryBack',
+  compliancePeriodYear: 2025,
+  version: 2,
+  isCurrent: true,
+  obligationTonnes: '4290.000',
+  placedOnMarketByYear: [
+    {
+      year: 2023,
+      tonnes: '9800.000',
+      quartersOfData: 4,
+      annualisedTonnes: '9800.000'
+    },
+    {
+      year: 2024,
+      tonnes: '9500.000',
+      quartersOfData: 4,
+      annualisedTonnes: '9500.000'
+    },
+    {
+      year: 2025,
+      tonnes: '6975.000',
+      quartersOfData: 3,
+      annualisedTonnes: '9300.000',
+      isAnnualisedEstimate: true
+    }
+  ],
+  parameters: {
+    target: { type: 'percentage', value: '45.00' },
+    windowYears: 3,
+    denominatorRule: 'yearsWithData'
+  },
+  ...overrides
+})
 
 describe('#obligationDetail', () => {
   let server
@@ -23,12 +64,35 @@ describe('#obligationDetail', () => {
     await server.stop({ timeout: 0 })
   })
 
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  const apiReturns = (response) =>
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(response)
+
   const get = (url) => server.inject({ method: 'GET', url, auth })
 
-  test('Should show the obligation and how it was calculated', async () => {
-    const { statusCode, result } = await get('/obligations/2025/1')
+  test('Should show the current obligation and how it was calculated', async () => {
+    const fetchMock = apiReturns(
+      Response.json([
+        calculation({
+          version: 1,
+          isCurrent: false,
+          obligationTonnes: '1.000'
+        }),
+        calculation()
+      ])
+    )
+
+    const { statusCode, result } = await get(`/obligations/2025/${schemeOrgId}`)
 
     expect(statusCode).toBe(statusCodes.ok)
+    const [url, options] = fetchMock.mock.calls[0]
+    expect(String(url)).toBe(
+      `http://localhost:8087/obligation-calculations?compliancePeriodYear=2025&schemeOrgId=${schemeOrgId}`
+    )
+    expect(options.headers.authorization).toBe('Bearer access-token')
     expect(result).toContain('BatteryBack')
     expect(result).toContain('2025 indicative obligation')
     expect(result).toContain('4,290 tonnes')
@@ -39,15 +103,32 @@ describe('#obligationDetail', () => {
     expect(result).toContain('9,533 × 45% = 4,290 tonnes')
   })
 
-  test('Should return not found for an unknown scheme', async () => {
-    const { statusCode } = await get('/obligations/2027/unknown')
+  test('Should say there are no calculations when there is none', async () => {
+    apiReturns(Response.json([]))
 
-    expect(statusCode).toBe(statusCodes.notFound)
+    const { statusCode, result } = await get(`/obligations/2027/${schemeOrgId}`)
+
+    expect(statusCode).toBe(statusCodes.ok)
+    expect(result).toContain('No 2027 indicative obligation')
+    expect(result).toContain(
+      'There are no calculations for this compliance scheme in 2027.'
+    )
   })
 
   test('Should return not found for a year not offered', async () => {
-    const { statusCode } = await get('/obligations/1999/1')
+    const fetchMock = apiReturns(Response.json([]))
+
+    const { statusCode } = await get(`/obligations/1999/${schemeOrgId}`)
 
     expect(statusCode).toBe(statusCodes.notFound)
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  test('Should return bad gateway when the obligations service refuses', async () => {
+    apiReturns(new Response(null, { status: 401 }))
+
+    const { statusCode } = await get(`/obligations/2025/${schemeOrgId}`)
+
+    expect(statusCode).toBe(502)
   })
 })

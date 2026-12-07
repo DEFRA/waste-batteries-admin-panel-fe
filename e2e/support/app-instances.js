@@ -3,6 +3,7 @@
  */
 
 import { entraStub } from './entra-stub.js'
+import { obligationsStub } from './obligations-stub.js'
 
 function instance(port, env = {}) {
   return {
@@ -24,6 +25,7 @@ function instance(port, env = {}) {
       APP_BASE_URL: `http://localhost:${port}`,
       ENTRA_DISCOVERY_URI: entraStub.discoveryUri,
       ENTRA_CLIENT_SECRET: 'local-client-secret',
+      OBLIGATIONS_API_URL: obligationsStub.url,
       ...env
     }
   }

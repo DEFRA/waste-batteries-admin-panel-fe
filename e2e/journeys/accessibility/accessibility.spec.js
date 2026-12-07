@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
 import { signInAtStub, users } from '../../support/entra-stub.js'
+import { obligationsStub } from '../../support/obligations-stub.js'
 
 /** Signs in at the stub, then waits for the callback's redirect to land on path. */
 async function signInAs(page, user, path = '/auth-test') {
@@ -37,8 +38,13 @@ const pages = [
   },
   {
     name: 'Indicative obligation (signed in)',
-    path: '/obligations/2025/1',
-    act: (page) => signInAs(page, users.admin, '/obligations/2025/1')
+    path: `/obligations/2025/${obligationsStub.schemeOrgId}`,
+    act: (page) =>
+      signInAs(
+        page,
+        users.admin,
+        `/obligations/2025/${obligationsStub.schemeOrgId}`
+      )
   },
   {
     name: 'No access',

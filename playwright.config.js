@@ -2,6 +2,7 @@ import { defineConfig, devices } from '@playwright/test'
 
 import { appInstances } from './e2e/support/app-instances.js'
 import { entraStub } from './e2e/support/entra-stub.js'
+import { obligationsStub } from './e2e/support/obligations-stub.js'
 
 const zapProxyUrl = process.env.ZAP_PROXY_URL
 const zapProxyApiUrl = process.env.ZAP_PROXY_API_URL
@@ -99,6 +100,11 @@ export default defineConfig({
       port: 6379,
       reuseExistingServer: true,
       timeout: 300000
+    },
+    {
+      command: 'node e2e/support/obligations-stub.js',
+      port: obligationsStub.port,
+      reuseExistingServer: false
     },
     ...Object.values(appInstances).map((instance) => ({
       // Logs go to a file, uploaded as a CI artefact on failure.

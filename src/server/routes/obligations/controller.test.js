@@ -80,10 +80,10 @@ describe('#obligations', () => {
   test('Should redirect to the obligation when both are selected', async () => {
     const { statusCode, headers } = await post({
       year: '2027',
-      schemeId: '1'
+      schemeId: '674a1b2c3d4e5f6789012345'
     })
 
     expect(statusCode).toBe(302)
-    expect(headers.location).toBe('/obligations/2027/1')
+    expect(headers.location).toBe('/obligations/2027/674a1b2c3d4e5f6789012345')
   })
 })
