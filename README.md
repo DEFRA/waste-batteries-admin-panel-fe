@@ -118,6 +118,15 @@ npm run git:hooks
 
 ### Development
 
+When the Batteries services run together locally, each one uses these ports. `npm run dev` binds this UI to port 3003.
+
+| Service      | UI   | API  |
+| ------------ | ---- | ---- |
+| Registration | 3000 | 8085 |
+| Submissions  | 3001 | 8086 |
+| Obligations  | 3002 | 8087 |
+| Admin panel  | 3003 | n/a  |
+
 To run everything in docker, you can use:
 
 ```bash
@@ -135,6 +144,7 @@ npm run dev
 - [How sign-in works](#how-sign-in-works)
 - [Configuration](#configuration)
 - [App Registration](#app-registration)
+- [Entra setup](docs/entra-setup.md)
 - [CDP dev verification](docs/entra-id-verification.md)
 - [Signing in locally and in CI](#signing-in-locally-and-in-ci)
   - [Signing in locally](#signing-in-locally)
@@ -194,8 +204,10 @@ deploying.
 
 #### App Registration
 
-Each Entra tenant (`defradev` for dev and test, `defra` for prod) needs an App
-Registration for this service, set up through ServiceNow. It needs:
+Each Entra tenant (`defradev` for dev, test and perf-test, `defra` for prod)
+needs an App Registration for this service. The defradev registration, the
+`Obligations.Read` and `Submissions.Write` scopes, and the admin-consent request are in
+[Entra setup](docs/entra-setup.md). It needs:
 
 - **A client secret** ("Certificate Secret required: Yes"). It expires, usually
   after 12 months: request a new one and update the CDP secret before then, or
@@ -217,11 +229,14 @@ Registration for this service, set up through ServiceNow. It needs:
 To check a user's access, sign in and open `/auth-test` (in the nav): it shows
 their name and roles, or "You do not have access".
 
-Before the app calls a backend with the user's access token, the App
-Registration also needs `requestedAccessTokenVersion: 2` and a custom scope
-exposed under "Expose an API" (for example `api://<client-id>/<scope>`), and
-`ENTRA_SCOPES` must request that scope in place of `user.read`. Otherwise the
-access token is a Microsoft Graph token, which a backend cannot verify.
+The obligation calculations page calls waste-batteries-obligations-be with
+the signed-in user's Entra access token. Sign-in requests
+`api://<client-id>/Obligations.Read`. The obligations service accepts that
+access token when it has the `admin` role and `scp` of `Obligations.Read`, or
+a Defra ID token, on `GET /obligation-calculations`. An ID token is not sent
+and is refused. In defradev, admin consent has been granted for
+`Obligations.Read` and `Submissions.Write`. A sign-in that requests a scope
+without consent is rejected by Entra.
 
 #### Signing in locally and in CI
 
@@ -245,7 +260,7 @@ authentication, routes, session, refresh and role handling. The differences:
 
 To test against real Entra locally, set `ENTRA_DISCOVERY_URI`,
 `ENTRA_CLIENT_ID` and `ENTRA_CLIENT_SECRET` for the `defradev` tenant in your
-`.env` (git-ignored). `http://localhost:3000/auth/callback` must be a
+`.env` (git-ignored). `http://localhost:3003/auth/callback` must be a
 registered redirect URI.
 
 ##### Signing in locally
@@ -257,7 +272,7 @@ docker compose up -d entra-stub
 npm run dev
 ```
 
-Open <http://localhost:3000> and choose **Sign in**. You land on the stub's
+Open <http://localhost:3003> and choose **Sign in**. You land on the stub's
 sign-in page, with a red "Not real Entra ID" banner. Pick a preset or edit
 the claims, then choose **Sign in** to come back to the app signed in.
 
