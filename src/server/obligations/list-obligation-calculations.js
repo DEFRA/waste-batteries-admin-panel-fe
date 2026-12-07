@@ -1,4 +1,5 @@
 import { config } from '#/config/config.js'
+import { statusCodes } from '#/server/common/constants/status-codes.js'
 
 export class ObligationsApiError extends Error {
   constructor(message, statusCode, detail) {
@@ -22,11 +23,14 @@ function obligationsUrl({ compliancePeriodYear, schemeOrgId }) {
 }
 
 function failureMessage(statusCode, problem) {
-  if (statusCode === 401 || statusCode === 403) {
+  if (
+    statusCode === statusCodes.unauthorized ||
+    statusCode === statusCodes.forbidden
+  ) {
     return 'The obligations service refused this sign-in.'
   }
 
-  if (statusCode === 400) {
+  if (statusCode === statusCodes.badRequest) {
     const messages = problem?.errors
       ? Object.values(problem.errors)
           .flat()

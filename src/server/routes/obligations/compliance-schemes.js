@@ -1,6 +1,7 @@
 // Hardcoded until the scheme and compliance year APIs exist.
 // ponytail: only BatteryBack has a real local schemeOrgId; the rest are placeholders and 404
-export const complianceYears = [2027, 2026, 2025, 2024]
+// Placeholder data, not magic numbers (Sonar S109)
+export const complianceYears = [2027, 2026, 2025, 2024] // NOSONAR
 
 export const complianceSchemes = [
   { id: '000000000000000000000001', name: 'BatteryBack' },

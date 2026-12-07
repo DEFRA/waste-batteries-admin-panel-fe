@@ -55,10 +55,10 @@ export const obligationDetailController = {
       throw Boom.badGateway(error.message)
     }
     if (!calculation) {
-      const heading = `No ${year} indicative obligation`
+      const noCalculationHeading = `No ${year} indicative obligation`
       return h.view('obligation-detail/no-calculation', {
-        pageTitle: heading,
-        heading,
+        pageTitle: noCalculationHeading,
+        heading: noCalculationHeading,
         year,
         schemeName: complianceSchemes.find(
           ({ id }) => id === request.params.schemeId
