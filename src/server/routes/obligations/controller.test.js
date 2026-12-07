@@ -1,5 +1,8 @@
 import { createServer } from '#/server/server.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
+import { complianceSchemes } from './compliance-schemes.js'
+
+const [{ id: schemeId }] = complianceSchemes
 
 const auth = {
   strategy: 'session',
@@ -80,10 +83,10 @@ describe('#obligations', () => {
   test('Should redirect to the obligation when both are selected', async () => {
     const { statusCode, headers } = await post({
       year: '2027',
-      schemeId: '674a1b2c3d4e5f6789012345'
+      schemeId
     })
 
     expect(statusCode).toBe(302)
-    expect(headers.location).toBe('/obligations/2027/674a1b2c3d4e5f6789012345')
+    expect(headers.location).toBe(`/obligations/2027/${schemeId}`)
   })
 })
