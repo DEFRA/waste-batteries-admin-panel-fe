@@ -13,6 +13,9 @@ export function getOidcOptions() {
   if (!clientSecret) {
     throw new Error('ENTRA_CLIENT_SECRET must be set')
   }
+  if (!config.get('session.cookie.password')) {
+    throw new Error('SESSION_COOKIE_PASSWORD must be set')
+  }
 
   return {
     oidc: {

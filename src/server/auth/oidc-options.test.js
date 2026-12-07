@@ -4,6 +4,10 @@ import { getCallbackSameSite, getOidcOptions } from './oidc-options.js'
 describe('#getOidcOptions', () => {
   afterEach(() => {
     config.set('auth.clientSecret', 'local-client-secret')
+    config.set(
+      'session.cookie.password',
+      'the-password-must-be-at-least-32-characters-long'
+    )
     config.set('auth.oidc.responseMode', null)
   })
 
@@ -18,6 +22,14 @@ describe('#getOidcOptions', () => {
     config.set('auth.clientSecret', null)
 
     expect(() => getOidcOptions()).toThrow('ENTRA_CLIENT_SECRET must be set')
+  })
+
+  test('Should refuse to start without a session cookie password', () => {
+    config.set('session.cookie.password', null)
+
+    expect(() => getOidcOptions()).toThrow(
+      'SESSION_COOKIE_PASSWORD must be set'
+    )
   })
 
   test('Should need SameSite=None cookies only for form_post', () => {
