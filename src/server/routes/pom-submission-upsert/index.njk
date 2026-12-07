@@ -1,0 +1,57 @@
+{% extends 'layouts/page.njk' %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "govuk/components/textarea/macro.njk" import govukTextarea %}
+
+{% block content %}
+  {{ appHeading({
+    text: heading
+  }) }}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      {% if error %}
+        {{ govukErrorSummary({
+          titleText: "There is a problem",
+          errorList: [
+            {
+              text: error,
+              href: "#submission-batch"
+            }
+          ]
+        }) }}
+      {% endif %}
+
+      <form method="post" action="/pom-submission-upsert" novalidate>
+        <input type="hidden" name="crumb" value="{{ crumb }}">
+
+        {{ govukTextarea({
+          id: "submission-batch",
+          name: "body",
+          label: {
+            text: "Submission batch",
+            classes: "govuk-label--m"
+          },
+          hint: {
+            text: "A JSON array. This is sent as the body of POST /pom-submissions/upsert-batch."
+          },
+          value: body,
+          rows: 20,
+          spellcheck: false,
+          errorMessage: error and {
+            text: error
+          }
+        }) }}
+
+        {{ govukButton({
+          text: "Save submissions"
+        }) }}
+      </form>
+
+      {% if responseStatus %}
+        <h2 class="govuk-heading-m">Response {{ responseStatus }}</h2>
+        <pre class="govuk-body">{{ responseBody }}</pre>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

@@ -191,8 +191,9 @@ The code is in [src/server/plugins/auth.js](src/server/plugins/auth.js),
 | `ENTRA_CLIENT_SECRET` | App Registration client secret. A CDP secret, never in `cdp-app-config`. Required in production; the app will not start without it                                                                                                    |
 | `ENTRA_DISCOVERY_URI` | `https://login.microsoftonline.com/<tenant-id>/v2.0/.well-known/openid-configuration`. Defaults to the [local Entra stub](#signing-in-locally-and-in-ci)                                                                              |
 | `APP_BASE_URL`        | Public base URL; the callback is `<APP_BASE_URL>/auth/callback`                                                                                                                                                                       |
-| `ENTRA_SCOPES`        | Defaults to `openid profile email offline_access api://<client-id>/Obligations.Read`, using `ENTRA_CLIENT_ID`. The obligations API requires that access token |
+| `ENTRA_SCOPES`        | Defaults to `openid profile email offline_access api://<client-id>/Obligations.Read api://<client-id>/Submissions.Write`, using `ENTRA_CLIENT_ID`. One access token carries both scopes |
 | `OBLIGATIONS_API_URL` | Base URL of waste-batteries-obligations-be. Defaults to `http://localhost:8087`                                                                                                                                                       |
+| `SUBMIT_API_URL`      | Base URL of waste-batteries-submit-backend. Defaults to `http://localhost:8086`                                                                                                                                                       |
 | `ENTRA_REQUIRED_ROLE` | App role needed on every route that does not opt out. Defaults to `admin`; must match the role value on the App Registration (case-sensitive)                                                                                         |
 | `ENTRA_RESPONSE_MODE` | `form_post` in production (needs HTTPS), omitted locally                                                                                                                                                                              |
 
@@ -229,11 +230,17 @@ their name and roles, or "You do not have access".
 
 The obligation calculations page calls waste-batteries-obligations-be with
 the signed-in user's Entra access token. Sign-in requests
-`api://<client-id>/Obligations.Read`. The obligations service accepts that
-access token when it has the `admin` role and `scp` of `Obligations.Read`, or
-a Defra ID token, on `GET /obligation-calculations`. An ID token is not sent
-and is refused. Entra rejects sign-in until an administrator has granted
-consent for `Obligations.Read`.
+`api://<client-id>/Obligations.Read` and
+`api://<client-id>/Submissions.Write` on the same access token. The obligations
+service accepts that access token when it has the `admin` role and `scp` of
+`Obligations.Read`, or a Defra ID token, on `GET /obligation-calculations`.
+An ID token is not sent and is refused. Entra rejects sign-in until an
+administrator has granted consent for every requested scope.
+
+The submission upsert page calls waste-batteries-submit-backend
+`POST /pom-submissions/upsert-batch` with the same access token. That route
+accepts it when `scp` contains `Submissions.Write`. The other submission routes
+do not.
 
 #### Signing in locally and in CI
 

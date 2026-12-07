@@ -79,6 +79,11 @@ describe('context and cache', () => {
             },
             {
               current: false,
+              text: 'Submission upsert',
+              href: '/pom-submission-upsert'
+            },
+            {
+              current: false,
               text: 'Auth test',
               href: '/auth-test'
             }
@@ -200,6 +205,11 @@ describe('context and cache', () => {
               current: false,
               text: 'Obligation calculations',
               href: '/obligation-calculations'
+            },
+            {
+              current: false,
+              text: 'Submission upsert',
+              href: '/pom-submission-upsert'
             },
             {
               current: false,

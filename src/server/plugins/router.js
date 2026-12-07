@@ -4,6 +4,7 @@ import { authRoutes } from '../routes/auth/index.js'
 import { health } from '../routes/health/index.js'
 import { home } from '../routes/home/index.js'
 import { obligationCalculations } from '../routes/obligation-calculations/index.js'
+import { pomSubmissionUpsert } from '../routes/pom-submission-upsert/index.js'
 
 export const router = {
   plugin: {
@@ -17,6 +18,7 @@ export const router = {
         home,
         about,
         obligationCalculations,
+        pomSubmissionUpsert,
         authTest,
         authRoutes
       ])

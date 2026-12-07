@@ -16,6 +16,11 @@ export function buildNavigation(request) {
       current: request?.path === '/obligation-calculations'
     },
     {
+      text: 'Submission upsert',
+      href: '/pom-submission-upsert',
+      current: request?.path === '/pom-submission-upsert'
+    },
+    {
       text: 'Auth test',
       href: '/auth-test',
       current: request?.path === '/auth-test'

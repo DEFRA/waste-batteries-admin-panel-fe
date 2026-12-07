@@ -187,9 +187,9 @@ export const config = convict({
         env: 'APP_BASE_URL'
       },
       scope: {
-        doc: 'Space-separated scopes requested at sign-in. The obligations API requires the access token for api://<client-id>/Obligations.Read',
+        doc: 'Space-separated scopes requested at sign-in. The obligations API requires Obligations.Read. The submissions upsert requires Submissions.Write. Both are on api://<client-id>',
         format: String,
-        default: `openid profile email offline_access api://${process.env.ENTRA_CLIENT_ID || 'local-client-id'}/Obligations.Read`,
+        default: `openid profile email offline_access api://${process.env.ENTRA_CLIENT_ID || 'local-client-id'}/Obligations.Read api://${process.env.ENTRA_CLIENT_ID || 'local-client-id'}/Submissions.Write`,
         env: 'ENTRA_SCOPES'
       },
       responseMode: {
@@ -274,6 +274,14 @@ export const config = convict({
       format: 'url',
       default: 'http://localhost:8087',
       env: 'OBLIGATIONS_API_URL'
+    }
+  },
+  submitApi: {
+    url: {
+      doc: 'Base URL of waste-batteries-submit-backend, no trailing slash',
+      format: 'url',
+      default: 'http://localhost:8086',
+      env: 'SUBMIT_API_URL'
     }
   }
 })
