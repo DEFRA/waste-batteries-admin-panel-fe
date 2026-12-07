@@ -146,12 +146,9 @@ export const config = convict({
         env: 'SESSION_COOKIE_TTL'
       },
       password: {
-        doc: 'Session cookie password, 32+ characters. Set as a CDP secret; required in production. The local default is public',
+        doc: 'session cookie password',
         format: String,
-        nullable: true,
-        default: isProduction
-          ? null
-          : 'the-password-must-be-at-least-32-characters-long',
+        default: 'the-password-must-be-at-least-32-characters-long',
         env: 'SESSION_COOKIE_PASSWORD',
         sensitive: true
       },
