@@ -7,7 +7,10 @@ import {
 import { getIndicativeObligation } from './get-indicative-obligation.js'
 
 const formatTonnes = (tonnes) =>
-  Math.round(Number(tonnes)).toLocaleString('en-GB')
+  Number(tonnes).toLocaleString('en-GB', {
+    minimumFractionDigits: 3,
+    maximumFractionDigits: 3
+  })
 
 function quartersLabel(quartersOfData) {
   return Array.from({ length: quartersOfData }, (_, i) => `Q${i + 1}`).join(
