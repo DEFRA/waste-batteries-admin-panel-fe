@@ -99,7 +99,9 @@ describe('#obligationDetail', () => {
     expect(result).toContain('2025 (Q1, Q2, Q3 reported)')
     expect(result).toContain('2025 (estimated)')
     expect(result).toMatch(/>\s*2023\s*<[\s\S]*>\s*2024\s*<[\s\S]*2025 \(Q1/)
-    expect(result).toContain('(9,800.000 + 9,500.000 + 9,300.000) ÷ 3 = 9,533.333 tonnes')
+    expect(result).toContain(
+      '(9,800.000 + 9,500.000 + 9,300.000) ÷ 3 = 9,533.333 tonnes'
+    )
     expect(result).toContain('9,533.333 × 45% = 4,290.000 tonnes')
   })
 
