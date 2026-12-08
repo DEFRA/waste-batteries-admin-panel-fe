@@ -13,7 +13,10 @@ export function toSession({ accessToken, refreshToken, idToken, claims }) {
       email: claims.email ?? claims.preferred_username,
       // hapi route authorisation reads credentials.scope; Entra app roles
       // assigned to the user arrive in the roles claim
-      scope: claims.roles ?? []
+      scope: claims.roles ?? [],
+      // Optional claim on the App Registration; sent as logout_hint on
+      // sign-out so Entra skips its account picker
+      loginHint: claims.login_hint
     })
   }
 }

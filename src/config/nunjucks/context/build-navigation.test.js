@@ -21,6 +21,11 @@ describe('#buildNavigation', () => {
       },
       {
         current: false,
+        text: 'Obligations',
+        href: '/obligations'
+      },
+      {
+        current: false,
         text: 'Auth test',
         href: '/auth-test'
       }
@@ -41,9 +46,22 @@ describe('#buildNavigation', () => {
       },
       {
         current: false,
+        text: 'Obligations',
+        href: '/obligations'
+      },
+      {
+        current: false,
         text: 'Auth test',
         href: '/auth-test'
       }
     ])
+  })
+
+  test('Should highlight Obligations on an obligation page', () => {
+    const obligationsItem = buildNavigation(
+      mockRequest({ path: '/obligations/2027/abc' })
+    ).find(({ text }) => text === 'Obligations')
+
+    expect(obligationsItem.current).toBe(true)
   })
 })

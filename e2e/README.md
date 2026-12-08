@@ -75,6 +75,18 @@ The app's stdout is captured to `e2e/.logs/app-<port>.log`.
 Signing in, signing out and app roles, written for Entra ID, are in
 [sign-in.spec.js](journeys/auth/sign-in.spec.js).
 
+Acceptance checks from the [verification doc](../docs/entra-id-verification.md#acceptance-checks)
+that need extra app instances (see [support/app-instances.js](support/app-instances.js)):
+
+| Check                    | Spec                                                                          |
+| ------------------------ | ----------------------------------------------------------------------------- |
+| Refresh, absolute expiry | [session-lifetime.spec.js](journeys/auth/session-lifetime.spec.js)            |
+| Multiple tasks/Redis     | [multiple-tasks.spec.js](journeys/auth/multiple-tasks.spec.js)                |
+| Logs                     | [auth-logs.spec.js](journeys/logs/auth-logs.spec.js), run after every journey |
+
+The two-task journey needs Redis; Playwright starts it with
+`docker compose up redis` unless it is already up.
+
 The browser-side "must never see" invariants (a JWT in a cookie, anything
 auth-related in web storage) are in [support/invariants.js](support/invariants.js).
 

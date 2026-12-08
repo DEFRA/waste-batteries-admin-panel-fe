@@ -2,11 +2,12 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
 import { signInAtStub, users } from '../../support/entra-stub.js'
+import { obligationsStub } from '../../support/obligations-stub.js'
 
-/** Signs in at the stub, then waits for the callback's redirect to land. */
-async function signInAs(page, user) {
+/** Signs in at the stub, then waits for the callback's redirect to land on path. */
+async function signInAs(page, user, path = '/auth-test') {
   await signInAtStub(page, user)
-  await page.waitForURL('/auth-test')
+  await page.waitForURL(path)
 }
 
 /** Each page, and how to reach it. */
@@ -18,6 +19,32 @@ const pages = [
     name: 'Auth test (signed in)',
     path: '/auth-test',
     act: (page) => signInAs(page, users.admin)
+  },
+  {
+    name: 'Obligations (signed in)',
+    path: '/obligations',
+    act: (page) => signInAs(page, users.admin, '/obligations')
+  },
+  {
+    name: 'Obligations with errors',
+    path: '/obligations',
+    hasErrors: true,
+    act: async (page) => {
+      await signInAs(page, users.admin, '/obligations')
+      await page
+        .getByRole('button', { name: 'View indicative obligation' })
+        .click()
+    }
+  },
+  {
+    name: 'Indicative obligation (signed in)',
+    path: `/obligations/2025/${obligationsStub.schemeOrgId}`,
+    act: (page) =>
+      signInAs(
+        page,
+        users.admin,
+        `/obligations/2025/${obligationsStub.schemeOrgId}`
+      )
   },
   {
     name: 'No access',

@@ -1,8 +1,8 @@
 import Boom from '@hapi/boom'
 import { vi } from 'vitest'
 
-import { createServer } from '../../server.js'
 import { resetEndSessionEndpoint } from '../../auth/end-session.js'
+import { createServer } from '../../server.js'
 
 // Cookies from one response, as a Cookie header for the next request
 function cookiesFrom(response) {
@@ -186,7 +186,8 @@ describe('auth routes', () => {
 
       const { statusCode, headers } = await signOut({
         sessionId: 'session-1',
-        idToken: 'id-token'
+        idToken: 'id-token',
+        loginHint: 'login-hint'
       })
 
       expect(statusCode).toBe(302)
@@ -195,7 +196,8 @@ describe('auth routes', () => {
       expect(Object.fromEntries(location.searchParams)).toEqual({
         client_id: 'local-client-id',
         post_logout_redirect_uri: 'http://localhost:3003/',
-        id_token_hint: 'id-token'
+        id_token_hint: 'id-token',
+        logout_hint: 'login-hint'
       })
       expect(await server.app.cache.get('session-1')).toBeNull()
 

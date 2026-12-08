@@ -5,3 +5,6 @@ for (const key of Object.keys(process.env)) {
     delete process.env[key]
   }
 }
+
+// Required, with no default
+process.env.OBLIGATIONS_API_URL = 'http://localhost:8087'

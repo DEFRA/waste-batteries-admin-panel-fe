@@ -165,3 +165,46 @@ else
   echo "Wrote $issues_json"
   echo "Install python3 if you also want a markdown summary."
 fi
+
+# The issues above are not the whole story: CI also fails on the quality gate
+# (e.g. coverage on new code), so check that too. Set SONAR_PULL_REQUEST to
+# match CI, whose gate measures the PR's new lines rather than the branch's.
+gate_url="https://sonarcloud.io/api/qualitygates/project_status?projectKey=${project_key}"
+
+if [[ -n "$pull_request" ]]; then
+  gate_url="${gate_url}&pullRequest=${pull_request}"
+elif [[ -n "$branch_name" ]]; then
+  gate_url="${gate_url}&branch=${branch_name}"
+fi
+
+gate_json="$(
+  curl --fail --silent --show-error \
+    --header "Authorization: Bearer ${SONAR_TOKEN}" \
+    "$gate_url"
+)"
+
+if ! command -v python3 >/dev/null 2>&1; then
+  echo "Install python3 to check the quality gate." >&2
+  exit 1
+fi
+
+GATE_JSON="$gate_json" python3 - "$analysis_context" <<'PY' || exit 1
+import json
+import os
+import sys
+
+status = json.loads(os.environ["GATE_JSON"])["projectStatus"]
+# Sonar's comparator says when a condition fails: LT fails below the threshold
+needs = {"LT": ">=", "GT": "<="}
+print(f"Quality gate ({sys.argv[1]}): {status['status']}")
+
+for condition in status.get("conditions", []):
+    if condition["status"] == "ERROR":
+        print(
+            f"  FAILED {condition['metricKey']}: {condition.get('actualValue')}"
+            f" (needs {needs.get(condition['comparator'], condition['comparator'])}"
+            f" {condition['errorThreshold']})"
+        )
+
+sys.exit(1 if status["status"] == "ERROR" else 0)
+PY

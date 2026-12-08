@@ -18,7 +18,8 @@ import { expect } from '@playwright/test'
  * They cost nothing in matching power — a real token still starts and ends at
  * a boundary, and any leading run is absorbed by the first segment anyway.
  */
-const jwtPattern = /(?<![\w-])[\w-]{16,}\.[\w-]{16,}\.[\w-]{16,}(?![\w-])/
+export const jwtPattern =
+  /(?<![\w-])[\w-]{16,}\.[\w-]{16,}\.[\w-]{16,}(?![\w-])/
 
 export const sessionCookieName = 'userSession'
 

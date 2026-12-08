@@ -2,6 +2,7 @@ import { defineConfig, devices } from '@playwright/test'
 
 import { appInstances } from './e2e/support/app-instances.js'
 import { entraStub } from './e2e/support/entra-stub.js'
+import { obligationsStub } from './e2e/support/obligations-stub.js'
 
 const zapProxyUrl = process.env.ZAP_PROXY_URL
 const zapProxyApiUrl = process.env.ZAP_PROXY_API_URL
@@ -65,7 +66,13 @@ export default defineConfig({
   projects: [
     {
       name: 'journeys',
-      testIgnore: '**/zap/**'
+      testIgnore: ['**/zap/**', '**/logs/**']
+    },
+    // Reads the app logs once every journey has written to them
+    {
+      name: 'logs',
+      testMatch: '**/logs/**',
+      dependencies: ['journeys']
     },
     ...(zapProxyApiUrl
       ? [
@@ -86,6 +93,18 @@ export default defineConfig({
       reuseExistingServer: true,
       // The first run pulls the image
       timeout: 300000
+    },
+    {
+      // Shared session store for the two-task journeys (CI starts it first)
+      command: 'docker compose up redis',
+      port: 6379,
+      reuseExistingServer: true,
+      timeout: 300000
+    },
+    {
+      command: 'node e2e/support/obligations-stub.js',
+      port: obligationsStub.port,
+      reuseExistingServer: false
     },
     ...Object.values(appInstances).map((instance) => ({
       // Logs go to a file, uploaded as a CI artefact on failure.
