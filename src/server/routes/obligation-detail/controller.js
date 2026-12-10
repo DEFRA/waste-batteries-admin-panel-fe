@@ -89,7 +89,7 @@ export const obligationDetailController = {
           ?.name,
       obligation: formatTonnes(obligationTonnes),
       percentage,
-      previousYears: parameters.windowYears - 1,
+      previousYears: parameters.windowYearsInConfig - 1,
       hasEstimate: placedOnMarketByYear.some((y) => y.isAnnualisedEstimate),
       rows: placedOnMarketRows(placedOnMarketByYear).map(([label, tonnes]) => [
         { text: label, classes: 'govuk-!-font-weight-bold' },

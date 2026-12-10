@@ -40,7 +40,7 @@ const calculation = {
       isAnnualisedEstimate: true
     }
   ],
-  parameters: { target: { type: 'percentage', value: '45.00' }, windowYears: 3 }
+  parameters: { target: { type: 'percentage', value: '45.00' }, windowYearsInConfig: 3 }
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
