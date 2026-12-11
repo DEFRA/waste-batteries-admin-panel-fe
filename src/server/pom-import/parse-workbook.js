@@ -12,6 +12,8 @@ import { readFirstSheet } from './read-xlsx.js'
  * no submissions are returned.
  *
  * No Hapi or request code here, so the live scheme upload can reuse it.
+ *
+ * README.md maps each spreadsheet column to its field and lists every error.
  */
 
 /**
@@ -21,14 +23,15 @@ import { readFirstSheet } from './read-xlsx.js'
  *
  * @typedef {object} PomRequest
  * @property {string} schemeOrgId - "Scheme Name" → compliance-schemes.js id
- * @property {string} memberOrgId - "BPRN" hashed to an ObjectId (placeholder)
+ * @property {string} memberOrgId - "BPRN" hashed to an ObjectId (placeholder, same for every row with that BPRN)
  * @property {string} memberName - "Company Name"
- * @property {string} memberBprn - "BPRN"
+ * @property {string} memberBprn - "BPRN", legacy format such as BPRN01193
  * @property {string} schemeMembershipRef - "Scheme Reference Number"
  * @property {number} compliancePeriodYear - "Reporting Year"
- * @property {Quarter} compliancePeriodQuarter - "Quarter"
- * @property {'Actual'} dataBasis - always 'Actual' for NPWD imports (Phil)
- * @property {Array<{ classification: { chemistry: Chemistry }, tonnes: string }>} tonnageEntries
+ * @property {Quarter} compliancePeriodQuarter - "Quarter", Q1–Q4
+ * @property {'Actual'} dataBasis - not in the spreadsheet: always 'Actual' for NPWD imports
+ * @property {Array<{ classification: { chemistry: Chemistry }, tonnes: string }>} tonnageEntries -
+ *   one per tonnes column; tonnes has exactly 3 decimal places, blank = '0.000'
  *
  * @typedef {{ code: 'INVALID_FILE', message: string }
  *   | { code: 'FILE_TOO_LARGE', message: string }
