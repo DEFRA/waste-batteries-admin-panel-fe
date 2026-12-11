@@ -6,9 +6,6 @@ Playwright journeys, grouped by area under [journeys/](journeys):
 - [journeys/accessibility/](journeys/accessibility), tagged `@a11y` — an axe
   scan of every page to WCAG 2.2 AA plus axe best practice, and a check that
   each page title matches its heading
-- [journeys/pom-import/](journeys/pom-import), tagged `@pom-import` — uploading
-  an NPWD workbook to the temporary POM import test page (EB-382), using the
-  workbooks in [fixtures/](fixtures)
 - [journeys/zap/](journeys/zap) — a post-suite assertion against OWASP ZAP
   when the proxy is on
 

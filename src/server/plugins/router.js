@@ -5,7 +5,6 @@ import { health } from '../routes/health/index.js'
 import { home } from '../routes/home/index.js'
 import { obligationDetail } from '../routes/obligation-detail/index.js'
 import { obligations } from '../routes/obligations/index.js'
-import { pomImport } from '../routes/pom-import/index.js'
 
 export const router = {
   plugin: {
@@ -21,8 +20,7 @@ export const router = {
         authTest,
         authRoutes,
         obligations,
-        obligationDetail,
-        pomImport
+        obligationDetail
       ])
     }
   }

@@ -10,9 +10,6 @@ async function signInAs(page, user, path = '/auth-test') {
   await page.waitForURL(path)
 }
 
-const fixture = (name) =>
-  new URL(`../../fixtures/${name}`, import.meta.url).pathname
-
 /** Each page, and how to reach it. */
 const pages = [
   { name: 'Home (signed out)', path: '/' },
@@ -48,32 +45,6 @@ const pages = [
         users.admin,
         `/obligations/2025/${obligationsStub.schemeOrgId}`
       )
-  },
-  {
-    name: 'POM import (signed in)',
-    path: '/pom-import',
-    act: (page) => signInAs(page, users.admin, '/pom-import')
-  },
-  {
-    name: 'POM import with no file chosen',
-    path: '/pom-import',
-    hasErrors: true,
-    act: async (page) => {
-      await signInAs(page, users.admin, '/pom-import')
-      await page.getByRole('button', { name: 'Upload' }).click()
-    }
-  },
-  {
-    name: 'POM import showing row errors',
-    path: '/pom-import',
-    act: async (page) => {
-      await signInAs(page, users.admin, '/pom-import')
-      await page
-        .getByLabel('Spreadsheet (.xlsx)')
-        .setInputFiles(fixture('handmade-row-errors.xlsx'))
-      await page.getByRole('button', { name: 'Upload' }).click()
-      await page.getByRole('table').waitFor()
-    }
   },
   {
     name: 'No access',
