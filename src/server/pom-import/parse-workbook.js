@@ -291,9 +291,10 @@ export async function parseWorkbook(buffer) {
     }
 
     const result = checkRow(read, rowNumber)
-    errors.push(...result.errors)
-
-    errors.push(...duplicateErrors(result.submission, rowNumber, firstRowByKey))
+    errors.push(
+      ...result.errors,
+      ...duplicateErrors(result.submission, rowNumber, firstRowByKey)
+    )
 
     submissions.push(result.submission)
   }
