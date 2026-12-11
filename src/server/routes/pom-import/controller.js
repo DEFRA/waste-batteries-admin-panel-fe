@@ -1,7 +1,8 @@
 import { parseWorkbook } from '#/server/pom-import/parse-workbook.js'
 
 const heading = 'Import an NPWD POM spreadsheet'
-const maxUploadBytes = 5 * 1024 * 1024 // zipped size; read-xlsx.js caps the unzipped size
+const view = 'pom-import/index'
+const maxUploadBytes = 5_242_880 // 5 MB zipped; read-xlsx.js caps the unzipped size
 
 function viewModel({ fileError, result } = {}) {
   const errors = result?.ok === false ? result.errors : []
@@ -22,7 +23,7 @@ function viewModel({ fileError, result } = {}) {
 
 export const pomImportController = {
   handler(_request, h) {
-    return h.view('pom-import/index', viewModel())
+    return h.view(view, viewModel())
   }
 }
 
@@ -39,15 +40,9 @@ export const pomImportPostController = {
     const file = request.payload?.file
 
     if (!Buffer.isBuffer(file) || file.length === 0) {
-      return h.view(
-        'pom-import/index',
-        viewModel({ fileError: 'Select a spreadsheet' })
-      )
+      return h.view(view, viewModel({ fileError: 'Select a spreadsheet' }))
     }
 
-    return h.view(
-      'pom-import/index',
-      viewModel({ result: await parseWorkbook(file) })
-    )
+    return h.view(view, viewModel({ result: await parseWorkbook(file) }))
   }
 }

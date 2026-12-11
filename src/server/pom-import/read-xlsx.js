@@ -9,7 +9,7 @@ import { strFromU8, unzipSync } from 'fflate'
 
 // Unzipped size of the parts we read. fflate unpacks each part into a buffer
 // of its declared size, so a part that lies about its size cannot grow past it
-const maxUnzippedBytes = 50 * 1024 * 1024
+const maxUnzippedBytes = 52_428_800 // 50 MB
 
 export class XlsxError extends Error {
   /** @param {'INVALID_FILE' | 'FILE_TOO_LARGE'} code */
@@ -41,7 +41,7 @@ function decode(text) {
 }
 
 const attribute = (attributes, name) =>
-  new RegExp(`\\b${name}="([^"]*)"`).exec(attributes)?.[1]
+  new RegExp(String.raw`\b${name}="([^"]*)"`).exec(attributes)?.[1]
 
 /** Joins every <t> in a shared string or inline string, skipping phonetic runs */
 const joinText = (xml) =>
@@ -89,9 +89,14 @@ function firstSheetPath(files) {
   return path.startsWith('/') ? path.slice(1) : `xl/${path}`
 }
 
+const lettersInAlphabet = 26
+const codePointBeforeA = 'A'.codePointAt(0) - 1
+
+/** "A1" → 1, "AA3" → 27 */
 const columnNumber = (ref) =>
-  [...ref.replace(/\d+$/, '')].reduce(
-    (total, letter) => total * 26 + letter.charCodeAt(0) - 64,
+  [...(/^[A-Z]+/i.exec(ref)?.[0].toUpperCase() ?? '')].reduce(
+    (total, letter) =>
+      total * lettersInAlphabet + letter.codePointAt(0) - codePointBeforeA,
     0
   )
 

@@ -75,6 +75,7 @@ const tonnesPattern = /^\d+(\.\d{1,3})?$/
 const yearPattern = /^\d{4}$/
 const quarterPattern = /^Q([1-4])$/i // NPWD export uses Q1–Q4
 const objectIdLength = 24
+const tonnesDecimalPlaces = 3
 
 const fileErrors = {
   INVALID_FILE: {
@@ -105,70 +106,70 @@ function findColumns(rows) {
 /** Pads to exactly 3 decimal places by string, never by number */
 function toTonnes(text) {
   const [whole, fraction = ''] = text.split('.')
-  return `${whole}.${fraction.padEnd(3, '0')}`
+  return `${whole}.${fraction.padEnd(tonnesDecimalPlaces, '0')}`
 }
 
 const toMemberOrgId = (bprn) =>
   createHash('sha256').update(bprn).digest('hex').slice(0, objectIdLength)
 
-function checkRow(read, rowNumber) {
-  const errors = []
-  const name = read(columns.name)
-  const bprn = read(columns.bprn)
-  const schemeRef = read(columns.schemeRef)
-  const year = read(columns.year)
-  const quarter = read(columns.quarter)
-  const quarterNumber = quarterPattern.exec(quarter)?.[1]
-  const schemeName = read(columns.scheme)
-  const scheme = complianceSchemes.find(({ name: n }) => n === schemeName)
+/** Every field error on the row, in column order */
+function fieldErrors(fields, row) {
+  const {
+    name,
+    bprn,
+    schemeRef,
+    year,
+    quarter,
+    quarterNumber,
+    schemeName,
+    scheme
+  } = fields
+  const checks = [
+    [
+      !name,
+      { code: 'MISSING_COMPANY_NAME', message: 'Company Name is missing' }
+    ],
+    [!bprn, { code: 'MISSING_BPRN', message: 'BPRN is missing' }],
+    [
+      !schemeRef,
+      {
+        code: 'MISSING_SCHEME_REF',
+        message: 'Scheme Reference Number is missing'
+      }
+    ],
+    [
+      !yearPattern.test(year),
+      {
+        code: 'INVALID_YEAR',
+        value: year,
+        message: 'Reporting Year must be a 4 digit year'
+      }
+    ],
+    [
+      !quarterNumber,
+      {
+        code: 'INVALID_QUARTER',
+        value: quarter,
+        message: 'Quarter must be Q1, Q2, Q3 or Q4'
+      }
+    ],
+    [
+      !scheme,
+      {
+        code: 'UNKNOWN_SCHEME',
+        value: schemeName,
+        message: `Scheme name "${schemeName}" is not recognised`
+      }
+    ]
+  ]
+  return checks
+    .filter(([failed]) => failed)
+    .map(([, error]) => ({ ...error, row }))
+}
 
-  if (!name) {
-    errors.push({
-      code: 'MISSING_COMPANY_NAME',
-      row: rowNumber,
-      message: 'Company Name is missing'
-    })
-  }
-  if (!bprn) {
-    errors.push({
-      code: 'MISSING_BPRN',
-      row: rowNumber,
-      message: 'BPRN is missing'
-    })
-  }
-  if (!schemeRef) {
-    errors.push({
-      code: 'MISSING_SCHEME_REF',
-      row: rowNumber,
-      message: 'Scheme Reference Number is missing'
-    })
-  }
-  if (!yearPattern.test(year)) {
-    errors.push({
-      code: 'INVALID_YEAR',
-      row: rowNumber,
-      value: year,
-      message: 'Reporting Year must be a 4 digit year'
-    })
-  }
-  if (!quarterNumber) {
-    errors.push({
-      code: 'INVALID_QUARTER',
-      row: rowNumber,
-      value: quarter,
-      message: 'Quarter must be Q1, Q2, Q3 or Q4'
-    })
-  }
-  if (!scheme) {
-    errors.push({
-      code: 'UNKNOWN_SCHEME',
-      row: rowNumber,
-      value: schemeName,
-      message: `Scheme name "${schemeName}" is not recognised`
-    })
-  }
-
+function readTonnage(read, row) {
   const tonnageEntries = []
+  const errors = []
   for (const { column, chemistry } of tonnesColumns) {
     // A blank cell counts as 0. A row with all three blank is skipped before this
     const value = read(column) || '0'
@@ -180,28 +181,69 @@ function checkRow(read, rowNumber) {
     } else {
       errors.push({
         code: 'INVALID_TONNES',
-        row: rowNumber,
+        row,
         column,
         value,
         message: `${column} must be a number of 0 or more with up to 3 decimal places`
       })
     }
   }
+  return { tonnageEntries, errors }
+}
+
+function checkRow(read, rowNumber) {
+  const fields = {
+    name: read(columns.name),
+    bprn: read(columns.bprn),
+    schemeRef: read(columns.schemeRef),
+    year: read(columns.year),
+    quarter: read(columns.quarter),
+    schemeName: read(columns.scheme)
+  }
+  fields.quarterNumber = quarterPattern.exec(fields.quarter)?.[1]
+  fields.scheme = complianceSchemes.find(
+    ({ name }) => name === fields.schemeName
+  )
+
+  const tonnage = readTonnage(read, rowNumber)
 
   return {
-    errors,
+    errors: [...fieldErrors(fields, rowNumber), ...tonnage.errors],
     submission: {
-      schemeOrgId: scheme?.id,
-      memberOrgId: bprn && toMemberOrgId(bprn),
-      memberName: name,
-      memberBprn: bprn,
-      schemeMembershipRef: schemeRef,
-      compliancePeriodYear: Number(year),
-      compliancePeriodQuarter: `Quarter ${quarterNumber}`,
+      schemeOrgId: fields.scheme?.id,
+      memberOrgId: fields.bprn && toMemberOrgId(fields.bprn),
+      memberName: fields.name,
+      memberBprn: fields.bprn,
+      schemeMembershipRef: fields.schemeRef,
+      compliancePeriodYear: Number(fields.year),
+      compliancePeriodQuarter: `Quarter ${fields.quarterNumber}`,
       dataBasis: 'Actual',
-      tonnageEntries
+      tonnageEntries: tonnage.tonnageEntries
     }
   }
+}
+
+/** Same BPRN, year and quarter as an earlier row. Remembers this row if it is the first */
+function duplicateErrors(submission, row, firstRowByKey) {
+  const { memberBprn, compliancePeriodYear, compliancePeriodQuarter } =
+    submission
+  if (!memberBprn) {
+    return []
+  }
+  const key = `${memberBprn}|${compliancePeriodYear}|${compliancePeriodQuarter}`
+  const firstRow = firstRowByKey.get(key)
+  if (!firstRow) {
+    firstRowByKey.set(key, row)
+    return []
+  }
+  return [
+    {
+      code: 'DUPLICATE_SUBMISSION',
+      row,
+      firstRow,
+      message: `BPRN, year and quarter already used on row ${firstRow}`
+    }
+  ]
 }
 
 /**
@@ -238,35 +280,20 @@ export async function parseWorkbook(buffer) {
   const firstRowByKey = new Map()
 
   for (const [rowNumber, cells] of rows) {
-    if (rowNumber <= headerRow) {
-      continue
-    }
     const read = (column) => cells.get(found.get(column)) ?? ''
 
-    // A quarter with no tonnes at all is not a submission
-    if (tonnesColumns.every(({ column }) => !read(column))) {
+    // Header rows, and quarters with no tonnes at all, are not submissions
+    if (
+      rowNumber <= headerRow ||
+      tonnesColumns.every(({ column }) => !read(column))
+    ) {
       continue
     }
 
     const result = checkRow(read, rowNumber)
     errors.push(...result.errors)
 
-    const { memberBprn, compliancePeriodYear, compliancePeriodQuarter } =
-      result.submission
-    if (memberBprn) {
-      const key = `${memberBprn}|${compliancePeriodYear}|${compliancePeriodQuarter}`
-      const firstRow = firstRowByKey.get(key)
-      if (firstRow) {
-        errors.push({
-          code: 'DUPLICATE_SUBMISSION',
-          row: rowNumber,
-          firstRow,
-          message: `BPRN, year and quarter already used on row ${firstRow}`
-        })
-      } else {
-        firstRowByKey.set(key, rowNumber)
-      }
-    }
+    errors.push(...duplicateErrors(result.submission, rowNumber, firstRowByKey))
 
     submissions.push(result.submission)
   }
