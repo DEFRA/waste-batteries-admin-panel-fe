@@ -1,7 +1,7 @@
 import { parseWorkbook } from '#/server/pom-import/parse-workbook.js'
 
 const heading = 'Import an NPWD POM spreadsheet'
-const maxUploadBytes = 5 * 1024 * 1024 // ponytail: compressed size only, no zip-bomb guard; admin-only page
+const maxUploadBytes = 5 * 1024 * 1024 // zipped size; read-xlsx.js caps the unzipped size
 
 function viewModel({ fileError, result } = {}) {
   const errors = result?.ok === false ? result.errors : []

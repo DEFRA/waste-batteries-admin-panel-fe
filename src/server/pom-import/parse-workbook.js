@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
-import ExcelJS from 'exceljs'
 
 import { complianceSchemes } from '#/server/routes/obligations/compliance-schemes.js'
+import { readFirstSheet } from './read-xlsx.js'
 
 /**
  * Turns Gareth Winter's NPWD "Producers Registered with a Scheme" workbook
@@ -31,6 +31,7 @@ import { complianceSchemes } from '#/server/routes/obligations/compliance-scheme
  * @property {Array<{ classification: { chemistry: Chemistry }, tonnes: string }>} tonnageEntries
  *
  * @typedef {{ code: 'INVALID_FILE', message: string }
+ *   | { code: 'FILE_TOO_LARGE', message: string }
  *   | { code: 'MISSING_COLUMN', column: string, message: string }
  *   | { code: 'EMPTY_SPREADSHEET', message: string }} FileError
  *
@@ -75,41 +76,25 @@ const yearPattern = /^\d{4}$/
 const quarterPattern = /^Q([1-4])$/i // NPWD export uses Q1–Q4
 const objectIdLength = 24
 
-/**
- * exceljs gives numbers, strings, rich text, formulas or null. Read them all
- * as trimmed text so tonnes never pass through float arithmetic: String() of
- * a number is its shortest round-trip form, the same text the xlsx stores.
- */
-function cellText(value) {
-  if (value === null || value === undefined) {
-    return ''
+const fileErrors = {
+  INVALID_FILE: {
+    code: 'INVALID_FILE',
+    message: 'The file must be an Excel .xlsx spreadsheet'
+  },
+  FILE_TOO_LARGE: {
+    code: 'FILE_TOO_LARGE',
+    message: 'The spreadsheet is too large to read'
   }
-  if (typeof value !== 'object') {
-    return String(value).trim()
-  }
-  if ('result' in value) {
-    return cellText(value.result)
-  }
-  if (Array.isArray(value.richText)) {
-    return value.richText
-      .map(({ text }) => text)
-      .join('')
-      .trim()
-  }
-  if ('text' in value) {
-    return cellText(value.text)
-  }
-  return ''
 }
 
 const normaliseHeader = (text) => text.replace(/\s+/g, ' ')
 
-function findColumns(worksheet) {
+function findColumns(rows) {
   for (let rowNumber = 1; rowNumber <= headerSearchRows; rowNumber++) {
     const found = new Map()
-    worksheet.getRow(rowNumber).eachCell((cell, columnNumber) => {
-      found.set(normaliseHeader(cellText(cell.value)), columnNumber)
-    })
+    for (const [columnNumber, text] of rows.get(rowNumber) ?? []) {
+      found.set(normaliseHeader(text), columnNumber)
+    }
     if (found.has(columns.bprn)) {
       return { headerRow: rowNumber, found }
     }
@@ -224,25 +209,17 @@ function checkRow(read, rowNumber) {
  * @returns {Promise<ParseResult>}
  */
 export async function parseWorkbook(buffer) {
-  const workbook = new ExcelJS.Workbook()
+  let rows
   try {
-    await workbook.xlsx.load(buffer)
-  } catch {
+    rows = readFirstSheet(buffer)
+  } catch (error) {
     return {
       ok: false,
-      errors: [
-        {
-          code: 'INVALID_FILE',
-          message: 'The file must be an Excel .xlsx spreadsheet'
-        }
-      ]
+      errors: [fileErrors[error.code] ?? fileErrors.INVALID_FILE]
     }
   }
 
-  const [worksheet] = workbook.worksheets
-  const { headerRow, found } = worksheet
-    ? findColumns(worksheet)
-    : { headerRow: 0, found: new Map() }
+  const { headerRow, found } = findColumns(rows)
 
   const missing = requiredColumns.filter((column) => !found.has(column))
   if (missing.length) {
@@ -260,15 +237,15 @@ export async function parseWorkbook(buffer) {
   const submissions = []
   const firstRowByKey = new Map()
 
-  worksheet.eachRow((row, rowNumber) => {
+  for (const [rowNumber, cells] of rows) {
     if (rowNumber <= headerRow) {
-      return
+      continue
     }
-    const read = (column) => cellText(row.getCell(found.get(column)).value)
+    const read = (column) => cells.get(found.get(column)) ?? ''
 
     // A quarter with no tonnes at all is not a submission
     if (tonnesColumns.every(({ column }) => !read(column))) {
-      return
+      continue
     }
 
     const result = checkRow(read, rowNumber)
@@ -292,7 +269,7 @@ export async function parseWorkbook(buffer) {
     }
 
     submissions.push(result.submission)
-  })
+  }
 
   if (errors.length) {
     return { ok: false, errors }
