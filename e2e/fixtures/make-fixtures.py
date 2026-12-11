@@ -2,7 +2,7 @@
 
 Run: python3 -I make-fixtures.py   (stdlib only; rewrites the .xlsx files next to this script)
 Quarter is Q1-Q4 and BPRN is 'BPRN' + 5 digits, as in a real NPWD row (Caterpillar (NI) Ltd, BPRN01193, Q1).
-The real export has a "Scheme Ref" column between "NPWD Code" and "BPRN" that Gareth's template lacks,
+The real export has a "Scheme Reference Number" column between "NPWD Code" and "BPRN" that Gareth's template lacks,
 so the header row is rewritten here in the real column order.
 """
 import re, sys, zipfile, zlib
@@ -15,7 +15,7 @@ TEMPLATE = HERE / 'npwd-template-headers-only.xlsx'  # Gareth's file, unchanged
 COLS = dict(
     agency=('A', 'Agency', 3), name=('C', 'Company Name', 1), registered=('D', 'Date Registered', 1),
     scheme=('E', 'Scheme Name', 1), type=('F', 'Company Type', 1), npwd=('G', 'NPWD Code', 1),
-    ref=('H', 'Scheme Ref', 1), bprn=('I', 'BPRN', 1), year=('J', 'Reporting Year', 1),
+    ref=('H', 'Scheme Reference Number', 1), bprn=('I', 'BPRN', 1), year=('J', 'Reporting Year', 1),
     quarter=('K', 'Quarter', 1), lead=('L', 'Lead Acid Tonnes', 2), nicd=('M', 'Nickel Cadium Tonnes', 2),
     other=('N', 'Other Tonnes', 2), total=('O', 'Total Tonnes placed on market', 2),
     country=('P', 'Producer Country', 1), contact=('Q', 'Contact Name', 1), address=('R', 'Address', 6),
@@ -96,7 +96,7 @@ build('handmade-missing-column.xlsx',
       drop='Other Tonnes')
 
 # Real headers, no data rows -> EMPTY_SPREADSHEET
-# (Gareth's npwd-template-headers-only.xlsx has no "Scheme Ref" -> MISSING_COLUMN)
+# (Gareth's npwd-template-headers-only.xlsx has no "Scheme Reference Number" -> MISSING_COLUMN)
 build('handmade-headers-only.xlsx', [])
 
 print('done')

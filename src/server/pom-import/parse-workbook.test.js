@@ -160,7 +160,7 @@ describe('#parseWorkbook', () => {
     })
   })
 
-  test('npwd-template-headers-only.xlsx is rejected for having no Scheme Ref column', async () => {
+  test('npwd-template-headers-only.xlsx is rejected for having no Scheme Reference Number column', async () => {
     expect(
       await parseWorkbook(fixture('npwd-template-headers-only.xlsx'))
     ).toEqual({
@@ -168,8 +168,8 @@ describe('#parseWorkbook', () => {
       errors: [
         {
           code: 'MISSING_COLUMN',
-          column: 'Scheme Ref',
-          message: 'Column "Scheme Ref" is missing'
+          column: 'Scheme Reference Number',
+          message: 'Column "Scheme Reference Number" is missing'
         }
       ]
     })

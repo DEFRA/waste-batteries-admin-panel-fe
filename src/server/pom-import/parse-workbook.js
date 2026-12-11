@@ -24,7 +24,7 @@ import { readFirstSheet } from './read-xlsx.js'
  * @property {string} memberOrgId - "BPRN" hashed to an ObjectId (placeholder)
  * @property {string} memberName - "Company Name"
  * @property {string} memberBprn - "BPRN"
- * @property {string} schemeMembershipRef - "Scheme Ref"
+ * @property {string} schemeMembershipRef - "Scheme Reference Number"
  * @property {number} compliancePeriodYear - "Reporting Year"
  * @property {Quarter} compliancePeriodQuarter - "Quarter"
  * @property {'Actual'} dataBasis - always 'Actual' for NPWD imports (Phil)
@@ -51,7 +51,7 @@ import { readFirstSheet } from './read-xlsx.js'
 const columns = {
   name: 'Company Name',
   scheme: 'Scheme Name',
-  schemeRef: 'Scheme Ref',
+  schemeRef: 'Scheme Reference Number',
   bprn: 'BPRN',
   year: 'Reporting Year',
   quarter: 'Quarter'
@@ -140,7 +140,7 @@ function checkRow(read, rowNumber) {
     errors.push({
       code: 'MISSING_SCHEME_REF',
       row: rowNumber,
-      message: 'Scheme Ref is missing'
+      message: 'Scheme Reference Number is missing'
     })
   }
   if (!yearPattern.test(year)) {
