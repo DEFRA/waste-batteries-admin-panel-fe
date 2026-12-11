@@ -24,7 +24,7 @@ import { complianceSchemes } from '#/server/routes/obligations/compliance-scheme
  * @property {string} memberOrgId - "BPRN" hashed to an ObjectId (placeholder)
  * @property {string} memberName - "Company Name"
  * @property {string} memberBprn - "BPRN"
- * @property {string} schemeMembershipRef - 'tba' until Gareth adds the column
+ * @property {string} schemeMembershipRef - "Scheme Ref"
  * @property {number} compliancePeriodYear - "Reporting Year"
  * @property {Quarter} compliancePeriodQuarter - "Quarter"
  * @property {'Actual'} dataBasis - always 'Actual' for NPWD imports (Phil)
@@ -35,6 +35,7 @@ import { complianceSchemes } from '#/server/routes/obligations/compliance-scheme
  *   | { code: 'EMPTY_SPREADSHEET', message: string }} FileError
  *
  * @typedef {{ code: 'MISSING_BPRN', row: number, message: string }
+ *   | { code: 'MISSING_SCHEME_REF', row: number, message: string }
  *   | { code: 'DUPLICATE_SUBMISSION', row: number, firstRow: number, message: string }
  *   | { code: 'INVALID_TONNES', row: number, column: TonnesColumn, value: string, message: string }
  *   | { code: 'UNKNOWN_SCHEME', row: number, value: string, message: string }
@@ -49,6 +50,7 @@ import { complianceSchemes } from '#/server/routes/obligations/compliance-scheme
 const columns = {
   name: 'Company Name',
   scheme: 'Scheme Name',
+  schemeRef: 'Scheme Ref',
   bprn: 'BPRN',
   year: 'Reporting Year',
   quarter: 'Quarter'
@@ -70,7 +72,7 @@ const requiredColumns = [
 const headerSearchRows = 10
 const tonnesPattern = /^\d+(\.\d{1,3})?$/
 const yearPattern = /^\d{4}$/
-const quarterPattern = /^[1-4]$/
+const quarterPattern = /^Q([1-4])$/i // NPWD export uses Q1–Q4
 const objectIdLength = 24
 
 /**
@@ -128,8 +130,10 @@ function checkRow(read, rowNumber) {
   const errors = []
   const name = read(columns.name)
   const bprn = read(columns.bprn)
+  const schemeRef = read(columns.schemeRef)
   const year = read(columns.year)
   const quarter = read(columns.quarter)
+  const quarterNumber = quarterPattern.exec(quarter)?.[1]
   const schemeName = read(columns.scheme)
   const scheme = complianceSchemes.find(({ name: n }) => n === schemeName)
 
@@ -147,6 +151,13 @@ function checkRow(read, rowNumber) {
       message: 'BPRN is missing'
     })
   }
+  if (!schemeRef) {
+    errors.push({
+      code: 'MISSING_SCHEME_REF',
+      row: rowNumber,
+      message: 'Scheme Ref is missing'
+    })
+  }
   if (!yearPattern.test(year)) {
     errors.push({
       code: 'INVALID_YEAR',
@@ -155,12 +166,12 @@ function checkRow(read, rowNumber) {
       message: 'Reporting Year must be a 4 digit year'
     })
   }
-  if (!quarterPattern.test(quarter)) {
+  if (!quarterNumber) {
     errors.push({
       code: 'INVALID_QUARTER',
       row: rowNumber,
       value: quarter,
-      message: 'Quarter must be 1, 2, 3 or 4'
+      message: 'Quarter must be Q1, Q2, Q3 or Q4'
     })
   }
   if (!scheme) {
@@ -174,10 +185,8 @@ function checkRow(read, rowNumber) {
 
   const tonnageEntries = []
   for (const { column, chemistry } of tonnesColumns) {
-    const value = read(column)
-    if (!value) {
-      continue
-    }
+    // A blank cell counts as 0. A row with all three blank is skipped before this
+    const value = read(column) || '0'
     if (tonnesPattern.test(value)) {
       tonnageEntries.push({
         classification: { chemistry },
@@ -201,9 +210,9 @@ function checkRow(read, rowNumber) {
       memberOrgId: bprn && toMemberOrgId(bprn),
       memberName: name,
       memberBprn: bprn,
-      schemeMembershipRef: 'tba', // placeholder until Gareth adds the column
+      schemeMembershipRef: schemeRef,
       compliancePeriodYear: Number(year),
-      compliancePeriodQuarter: `Quarter ${quarter}`,
+      compliancePeriodQuarter: `Quarter ${quarterNumber}`,
       dataBasis: 'Actual',
       tonnageEntries
     }

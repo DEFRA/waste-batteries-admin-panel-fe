@@ -88,7 +88,7 @@ describe('#pomImport', () => {
     )
 
     expect(statusCode).toBe(statusCodes.ok)
-    expect(result).toContain('12 errors')
+    expect(result).toContain('13 errors')
     expect(result).toContain('BPRN is missing')
     expect(result).toContain('BPRN, year and quarter already used on row 4')
     expect(result).not.toContain('data-testid="submissions"')

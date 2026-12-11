@@ -28,7 +28,7 @@ describe('#parseWorkbook', () => {
         memberOrgId: expect.stringMatching(/^[0-9a-f]{24}$/),
         memberName: 'Harbour Cells Ltd',
         memberBprn: 'BPRN00101',
-        schemeMembershipRef: 'tba',
+        schemeMembershipRef: '356046z',
         compliancePeriodYear: 2025,
         compliancePeriodQuarter: 'Quarter 1',
         dataBasis: 'Actual',
@@ -40,9 +40,10 @@ describe('#parseWorkbook', () => {
       })
     })
 
-    test('leaves out a blank chemistry', () => {
+    test('treats a blank chemistry as 0', () => {
       expect(result.submissions[1].tonnageEntries).toEqual([
         { classification: { chemistry: 'lead acid' }, tonnes: '10.125' },
+        { classification: { chemistry: 'nickel cadmium' }, tonnes: '0.000' },
         { classification: { chemistry: 'other' }, tonnes: '4.500' }
       ])
     })
@@ -51,7 +52,7 @@ describe('#parseWorkbook', () => {
       expect(result.submissions[2].tonnageEntries.map((e) => e.tonnes)).toEqual(
         ['11.000', '0.000', '2.750']
       )
-      expect(result.submissions[5].tonnageEntries[0].tonnes).toBe('3.250')
+      expect(result.submissions[5].tonnageEntries[2].tonnes).toBe('3.250')
     })
 
     test('gives the same member the same memberOrgId', () => {
@@ -106,7 +107,8 @@ describe('#parseWorkbook', () => {
       [9, 'INVALID_TONNES'],
       [10, 'UNKNOWN_SCHEME'],
       [11, 'MISSING_COMPANY_NAME'],
-      [12, 'INVALID_QUARTER']
+      [12, 'INVALID_QUARTER'],
+      [14, 'MISSING_SCHEME_REF']
     ])('row %i has %s', (row, code) => {
       expect(codesOnRow(row)).toEqual([code])
     })
@@ -158,10 +160,23 @@ describe('#parseWorkbook', () => {
     })
   })
 
-  test('npwd-template-headers-only.xlsx is rejected as empty', async () => {
+  test('npwd-template-headers-only.xlsx is rejected for having no Scheme Ref column', async () => {
     expect(
       await parseWorkbook(fixture('npwd-template-headers-only.xlsx'))
     ).toEqual({
+      ok: false,
+      errors: [
+        {
+          code: 'MISSING_COLUMN',
+          column: 'Scheme Ref',
+          message: 'Column "Scheme Ref" is missing'
+        }
+      ]
+    })
+  })
+
+  test('handmade-headers-only.xlsx is rejected as empty', async () => {
+    expect(await parseWorkbook(fixture('handmade-headers-only.xlsx'))).toEqual({
       ok: false,
       errors: [
         {

@@ -38,7 +38,7 @@ test.describe('POM import', { tag: '@pom-import' }, () => {
       .setInputFiles(fixture('handmade-row-errors.xlsx'))
     await page.getByRole('button', { name: 'Upload' }).click()
 
-    await expect(page.getByRole('heading', { name: '12 errors' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '13 errors' })).toBeVisible()
     await expect(page.getByRole('table')).toContainText(
       'BPRN, year and quarter already used on row 4'
     )
