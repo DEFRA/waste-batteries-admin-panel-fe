@@ -12,13 +12,7 @@ const formatTonnes = (tonnes) =>
     maximumFractionDigits: 3
   })
 
-function quartersLabel(quartersOfData) {
-  return Array.from({ length: quartersOfData }, (_, i) => `Q${i + 1}`).join(
-    ', '
-  )
-}
-
-function placedOnMarketRows(placedOnMarketByYear) {
+export function placedOnMarketRows(placedOnMarketByYear) {
   return placedOnMarketByYear.flatMap((y) => {
     if (y.quartersOfData === 0) {
       return [[String(y.year), 'No data']]
@@ -26,7 +20,7 @@ function placedOnMarketRows(placedOnMarketByYear) {
     if (y.isAnnualisedEstimate) {
       return [
         [
-          `${y.year} (${quartersLabel(y.quartersOfData)} reported)`,
+          `${y.year} (${y.quartersOfData} ${y.quartersOfData === 1 ? 'quarter' : 'quarters'} reported)`,
           formatTonnes(y.tonnes)
         ],
         [`${y.year} (estimated)`, formatTonnes(y.annualisedTonnes)]
