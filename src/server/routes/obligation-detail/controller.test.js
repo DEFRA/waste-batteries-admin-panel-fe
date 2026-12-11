@@ -46,7 +46,7 @@ const calculation = (overrides) => ({
   ],
   parameters: {
     target: { type: 'percentage', value: '45.00' },
-    windowYears: 3,
+    windowYearsInConfig: 3,
     denominatorRule: 'yearsWithData'
   },
   ...overrides
