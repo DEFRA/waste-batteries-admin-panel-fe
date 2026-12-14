@@ -2,6 +2,7 @@ import { vi } from 'vitest'
 
 import { createServer } from '#/server/server.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
+import { placedOnMarketRows } from './controller.js'
 
 const auth = {
   strategy: 'session',
@@ -96,9 +97,11 @@ describe('#obligationDetail', () => {
     expect(result).toContain('BatteryBack')
     expect(result).toContain('2025 indicative obligation')
     expect(result).toContain('4,290.000 tonnes')
-    expect(result).toContain('2025 (Q1, Q2, Q3 reported)')
+    expect(result).toContain('2025 (3 quarters reported)')
     expect(result).toContain('2025 (estimated)')
-    expect(result).toMatch(/>\s*2023\s*<[\s\S]*>\s*2024\s*<[\s\S]*2025 \(Q1/)
+    expect(result).toMatch(
+      />\s*2023\s*<[\s\S]*>\s*2024\s*<[\s\S]*2025 \(3 quarters/
+    )
     expect(result).toContain(
       '(9,800.000 + 9,500.000 + 9,300.000) ÷ 3 = 9,533.333 tonnes'
     )
@@ -132,5 +135,36 @@ describe('#obligationDetail', () => {
     const { statusCode } = await get(`/obligations/2025/${schemeOrgId}`)
 
     expect(statusCode).toBe(502)
+  })
+})
+
+describe('#placedOnMarketRows', () => {
+  const year = (quartersOfData, isAnnualisedEstimate = false) => ({
+    year: 2025,
+    tonnes: '1000',
+    quartersOfData,
+    annualisedTonnes: isAnnualisedEstimate
+      ? String((1000 * 4) / quartersOfData)
+      : '1000',
+    isAnnualisedEstimate
+  })
+
+  test.each([
+    [3, '2025 (3 quarters reported)'],
+    [2, '2025 (2 quarters reported)'],
+    [1, '2025 (1 quarter reported)']
+  ])('Should label a part year of %i quarters', (quarters, label) => {
+    const [[reported], [estimated]] = placedOnMarketRows([year(quarters, true)])
+
+    expect(reported).toBe(label)
+    expect(estimated).toBe('2025 (estimated)')
+  })
+
+  test('Should show a full year without a reported label', () => {
+    expect(placedOnMarketRows([year(4)])).toEqual([['2025', '1,000.000']])
+  })
+
+  test('Should show a year with no data', () => {
+    expect(placedOnMarketRows([year(0)])).toEqual([['2025', 'No data']])
   })
 })
