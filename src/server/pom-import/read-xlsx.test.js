@@ -145,18 +145,18 @@ describe('#readFirstSheet', () => {
   })
 
   test('rejects a file that unzips to more than 50 MB, before unzipping it', () => {
-    // About 50 KB zipped: the shape of a zip bomb
+    // Zipping 51 MB for real is slow enough to time out in CI, so zip a tiny
+    // sheet and make the zip's central directory say it unzips to 51 MB
     const bomb = Buffer.from(
-      zipSync(
-        {
-          'xl/workbook.xml': strToU8(workbookXml),
-          'xl/worksheets/first.xml': new Uint8Array(51 * 1024 * 1024)
-        },
-        { level: 9 }
-      )
+      zipSync({
+        'xl/workbook.xml': strToU8(workbookXml),
+        'xl/worksheets/first.xml': strToU8('<worksheet/>')
+      })
     )
+    // The sheet is the last central directory entry; its size is at byte 24
+    const sheetEntry = bomb.lastIndexOf('PK\x01\x02')
+    bomb.writeUInt32LE(51 * 1024 * 1024, sheetEntry + 24)
 
-    expect(bomb.length).toBeLessThan(1024 * 1024)
     expect(() => readFirstSheet(bomb)).toThrow(XlsxError)
     expect(() => readFirstSheet(bomb)).toThrow(
       expect.objectContaining({ code: 'FILE_TOO_LARGE' })
