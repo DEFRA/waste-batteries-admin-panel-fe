@@ -1,7 +1,9 @@
 # Fixtures
 
 NPWD POM import workbooks (EB-382), used by the unit tests in
-[src/server/pom-import/](../../src/server/pom-import).
+[src/server/pom-import/](../../src/server/pom-import), the temporary
+[/pom-import](../../src/server/routes/pom-import) page's tests and the
+[pom-import](../journeys/pom-import) e2e journey.
 
 | File                              | Source                                                                                                                                                                                        | Expected result                                                                                                                               |
 | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
