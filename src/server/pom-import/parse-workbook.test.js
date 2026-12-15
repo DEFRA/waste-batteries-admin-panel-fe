@@ -27,7 +27,7 @@ describe('#parseWorkbook', () => {
         schemeOrgId: '000000000000000000000001',
         memberOrgId: expect.stringMatching(/^[0-9a-f]{24}$/),
         memberName: 'Harbour Cells Ltd',
-        memberBprn: 'BPRN00101',
+        memberBprn: 'BPRN-EA-2025-000101',
         schemeMembershipRef: '356046z',
         compliancePeriodYear: 2025,
         compliancePeriodQuarter: 'Quarter 1',
@@ -57,7 +57,7 @@ describe('#parseWorkbook', () => {
 
     test('gives the same member the same memberOrgId', () => {
       const harbour = result.submissions.filter(
-        (s) => s.memberBprn === 'BPRN00101'
+        (s) => s.memberBprn === 'BPRN-EA-2025-000101'
       )
       expect(harbour).toHaveLength(4)
       expect(new Set(harbour.map((s) => s.memberOrgId)).size).toBe(1)
@@ -108,7 +108,9 @@ describe('#parseWorkbook', () => {
       [10, 'UNKNOWN_SCHEME'],
       [11, 'MISSING_COMPANY_NAME'],
       [12, 'INVALID_QUARTER'],
-      [14, 'MISSING_SCHEME_REF']
+      [14, 'MISSING_SCHEME_REF'],
+      [15, 'INVALID_BPRN'],
+      [16, 'BPRN_YEAR_MISMATCH']
     ])('row %i has %s', (row, code) => {
       expect(codesOnRow(row)).toEqual([code])
     })
@@ -128,6 +130,22 @@ describe('#parseWorkbook', () => {
         row: 6,
         firstRow: 4,
         message: 'BPRN, year and quarter already used on row 4'
+      })
+    })
+
+    test('says what a valid BPRN looks like, and which year it must be for', () => {
+      expect(result.errors.find((e) => e.row === 15)).toEqual({
+        code: 'INVALID_BPRN',
+        row: 15,
+        value: 'BPRN01193',
+        message:
+          'BPRN must be in the format BPRN-EA-2026-000123, with EA, NRW, SEPA or NIEA as the regulator'
+      })
+      expect(result.errors.find((e) => e.row === 16)).toEqual({
+        code: 'BPRN_YEAR_MISMATCH',
+        row: 16,
+        value: 'BPRN-EA-2024-000909',
+        message: 'The year in the BPRN must match the Reporting Year, 2025'
       })
     })
 

@@ -12,17 +12,17 @@ POM submission requests for the submit API (EB-382).
 One row is one member for one quarter, and becomes one `PomRequest`. Headers
 are found by name, so column order doesn't matter.
 
-| `PomRequest` field        | Spreadsheet column                                   | Notes                                                                                                                                                               |
-| ------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `schemeOrgId`             | Scheme Name                                          | Looked up by name in [compliance-schemes.js](../routes/obligations/compliance-schemes.js). Placeholder ids until registration exists                                |
-| `memberOrgId`             | BPRN                                                 | First 24 hex characters of sha256 of the BPRN: a placeholder ObjectId, the same for every row with that BPRN. To be replaced by the waste org id after registration |
-| `memberName`              | Company Name                                         |                                                                                                                                                                     |
-| `memberBprn`              | BPRN                                                 | Legacy format, such as `BPRN01193`                                                                                                                                  |
-| `schemeMembershipRef`     | Scheme Reference Number                              | Such as `426243z`                                                                                                                                                   |
-| `compliancePeriodYear`    | Reporting Year                                       | 4 digits                                                                                                                                                            |
-| `compliancePeriodQuarter` | Quarter                                              | `Q1`–`Q4` becomes `Quarter 1`–`Quarter 4`                                                                                                                           |
-| `dataBasis`               | none                                                 | Always `Actual`, as agreed on EB-382                                                                                                                                |
-| `tonnageEntries`          | Lead Acid Tonnes, Nickel Cadium Tonnes, Other Tonnes | One entry per column, so always 3 (see below)                                                                                                                       |
+| `PomRequest` field        | Spreadsheet column                                   | Notes                                                                                                                                                                                                                    |
+| ------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `schemeOrgId`             | Scheme Name                                          | Looked up by name in [compliance-schemes.js](../routes/obligations/compliance-schemes.js). Placeholder ids until registration exists                                                                                     |
+| `memberOrgId`             | BPRN                                                 | First 24 hex characters of sha256 of the BPRN: a placeholder ObjectId, the same for every row with that BPRN. BPRNs include the year, so it differs between years. To be replaced by the waste org id after registration |
+| `memberName`              | Company Name                                         |                                                                                                                                                                                                                          |
+| `memberBprn`              | BPRN                                                 | Such as `BPRN-EA-2026-000123`. Legacy BPRNs such as `BPRN01193` are rejected, as the submit API would                                                                                                                    |
+| `schemeMembershipRef`     | Scheme Reference Number                              | Such as `426243z`                                                                                                                                                                                                        |
+| `compliancePeriodYear`    | Reporting Year                                       | 4 digits                                                                                                                                                                                                                 |
+| `compliancePeriodQuarter` | Quarter                                              | `Q1`–`Q4` becomes `Quarter 1`–`Quarter 4`                                                                                                                                                                                |
+| `dataBasis`               | none                                                 | Always `Actual`, as agreed on EB-382                                                                                                                                                                                     |
+| `tonnageEntries`          | Lead Acid Tonnes, Nickel Cadium Tonnes, Other Tonnes | One entry per column, so always 3 (see below)                                                                                                                                                                            |
 
 Each tonnage entry is `{ classification: { chemistry }, tonnes }`:
 
@@ -65,16 +65,18 @@ no submissions. Every error on every row is returned, not just the first.
 
 **Row errors** carry `row`, the Excel row number the user sees.
 
-| Code                   | Extra fields      | Message                                                            |
-| ---------------------- | ----------------- | ------------------------------------------------------------------ |
-| `MISSING_COMPANY_NAME` |                   | Company Name is missing                                            |
-| `MISSING_BPRN`         |                   | BPRN is missing                                                    |
-| `MISSING_SCHEME_REF`   |                   | Scheme Reference Number is missing                                 |
-| `INVALID_YEAR`         | `value`           | Reporting Year must be a 4 digit year                              |
-| `INVALID_QUARTER`      | `value`           | Quarter must be Q1, Q2, Q3 or Q4                                   |
-| `UNKNOWN_SCHEME`       | `value`           | Scheme name "X" is not recognised                                  |
-| `INVALID_TONNES`       | `column`, `value` | X Tonnes must be a number of 0 or more with up to 3 decimal places |
-| `DUPLICATE_SUBMISSION` | `firstRow`        | BPRN, year and quarter already used on row N                       |
+| Code                   | Extra fields      | Message                                                                                     |
+| ---------------------- | ----------------- | ------------------------------------------------------------------------------------------- |
+| `MISSING_COMPANY_NAME` |                   | Company Name is missing                                                                     |
+| `MISSING_BPRN`         |                   | BPRN is missing                                                                             |
+| `INVALID_BPRN`         | `value`           | BPRN must be in the format BPRN-EA-2026-000123, with EA, NRW, SEPA or NIEA as the regulator |
+| `BPRN_YEAR_MISMATCH`   | `value`           | The year in the BPRN must match the Reporting Year, YYYY                                    |
+| `MISSING_SCHEME_REF`   |                   | Scheme Reference Number is missing                                                          |
+| `INVALID_YEAR`         | `value`           | Reporting Year must be a 4 digit year                                                       |
+| `INVALID_QUARTER`      | `value`           | Quarter must be Q1, Q2, Q3 or Q4                                                            |
+| `UNKNOWN_SCHEME`       | `value`           | Scheme name "X" is not recognised                                                           |
+| `INVALID_TONNES`       | `column`, `value` | X Tonnes must be a number of 0 or more with up to 3 decimal places                          |
+| `DUPLICATE_SUBMISSION` | `firstRow`        | BPRN, year and quarter already used on row N                                                |
 
 ## As TypeScript types
 
@@ -89,7 +91,7 @@ type PomRequest = {
   schemeOrgId: string // "Scheme Name" → compliance-schemes.js id
   memberOrgId: string // "BPRN" hashed to an ObjectId (placeholder)
   memberName: string // "Company Name"
-  memberBprn: string // "BPRN", legacy format such as BPRN01193
+  memberBprn: string // "BPRN", such as BPRN-EA-2026-000123
   schemeMembershipRef: string // "Scheme Reference Number"
   compliancePeriodYear: number // "Reporting Year"
   compliancePeriodQuarter: Quarter // "Quarter", Q1–Q4
@@ -126,6 +128,18 @@ type RowError =
       message: 'Company Name is missing'
     }
   | { code: 'MISSING_BPRN'; row: number; message: 'BPRN is missing' }
+  | {
+      code: 'INVALID_BPRN'
+      row: number
+      value: string
+      message: 'BPRN must be in the format BPRN-EA-2026-000123, with EA, NRW, SEPA or NIEA as the regulator'
+    }
+  | {
+      code: 'BPRN_YEAR_MISMATCH'
+      row: number
+      value: string
+      message: `The year in the BPRN must match the Reporting Year, ${string}`
+    }
   | {
       code: 'MISSING_SCHEME_REF'
       row: number

@@ -25,7 +25,7 @@ import { readFirstSheet } from './read-xlsx.js'
  * @property {string} schemeOrgId - "Scheme Name" → compliance-schemes.js id
  * @property {string} memberOrgId - "BPRN" hashed to an ObjectId (placeholder, same for every row with that BPRN)
  * @property {string} memberName - "Company Name"
- * @property {string} memberBprn - "BPRN", legacy format such as BPRN01193
+ * @property {string} memberBprn - "BPRN", such as BPRN-EA-2026-000123
  * @property {string} schemeMembershipRef - "Scheme Reference Number"
  * @property {number} compliancePeriodYear - "Reporting Year"
  * @property {Quarter} compliancePeriodQuarter - "Quarter", Q1–Q4
@@ -39,6 +39,8 @@ import { readFirstSheet } from './read-xlsx.js'
  *   | { code: 'EMPTY_SPREADSHEET', message: string }} FileError
  *
  * @typedef {{ code: 'MISSING_BPRN', row: number, message: string }
+ *   | { code: 'INVALID_BPRN', row: number, value: string, message: string }
+ *   | { code: 'BPRN_YEAR_MISMATCH', row: number, value: string, message: string }
  *   | { code: 'MISSING_SCHEME_REF', row: number, message: string }
  *   | { code: 'DUPLICATE_SUBMISSION', row: number, firstRow: number, message: string }
  *   | { code: 'INVALID_TONNES', row: number, column: TonnesColumn, value: string, message: string }
@@ -76,6 +78,8 @@ const requiredColumns = [
 const headerSearchRows = 10
 const tonnesPattern = /^\d+(\.\d{1,3})?$/
 const yearPattern = /^\d{4}$/
+// Same rule as the submit API: PomSubmissionPatterns.cs in waste-batteries-submit-backend
+const bprnPattern = /^BPRN-(?:EA|NRW|SEPA|NIEA)-(\d{4})-\d{6}$/
 const quarterPattern = /^Q([1-4])$/i // NPWD export uses Q1–Q4
 const objectIdLength = 24
 const tonnesDecimalPlaces = 3
@@ -127,12 +131,30 @@ function fieldErrors(fields, row) {
     schemeName,
     scheme
   } = fields
+  const bprnYear = bprnPattern.exec(bprn)?.[1]
   const checks = [
     [
       !name,
       { code: 'MISSING_COMPANY_NAME', message: 'Company Name is missing' }
     ],
     [!bprn, { code: 'MISSING_BPRN', message: 'BPRN is missing' }],
+    [
+      bprn && !bprnYear,
+      {
+        code: 'INVALID_BPRN',
+        value: bprn,
+        message:
+          'BPRN must be in the format BPRN-EA-2026-000123, with EA, NRW, SEPA or NIEA as the regulator'
+      }
+    ],
+    [
+      bprnYear && yearPattern.test(year) && bprnYear !== year,
+      {
+        code: 'BPRN_YEAR_MISMATCH',
+        value: bprn,
+        message: `The year in the BPRN must match the Reporting Year, ${year}`
+      }
+    ],
     [
       !schemeRef,
       {
