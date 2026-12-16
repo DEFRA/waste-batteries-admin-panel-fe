@@ -192,7 +192,7 @@ The code is in [src/server/plugins/auth.js](src/server/plugins/auth.js),
 | `ENTRA_CLIENT_SECRET` | App Registration client secret. A CDP secret, never in `cdp-app-config`. Required in production; the app will not start without it                       |
 | `ENTRA_DISCOVERY_URI` | `https://login.microsoftonline.com/<tenant-id>/v2.0/.well-known/openid-configuration`. Defaults to the [local Entra stub](#signing-in-locally-and-in-ci) |
 | `APP_BASE_URL`        | Public base URL; the callback is `<APP_BASE_URL>/auth/callback`                                                                                          |
-| `ENTRA_SCOPES`        | Defaults to `openid profile email offline_access user.read`. See [App Registration](#app-registration) before calling a backend                          |
+| `ENTRA_SCOPES`        | Scopes requested at sign-in. Defaults to `openid profile email offline_access api://<client-id>/Obligations.Read api://<client-id>/Submissions.Read`     |
 | `ENTRA_REQUIRED_ROLE` | App role needed on every route that does not opt out. Defaults to `admin`; must match the role value on the App Registration (case-sensitive)            |
 | `ENTRA_RESPONSE_MODE` | `form_post` in production (needs HTTPS), omitted locally                                                                                                 |
 
@@ -206,7 +206,7 @@ deploying.
 
 Each Entra tenant (`defradev` for dev, test and perf-test, `defra` for prod)
 needs an App Registration for this service. The defradev registration, the
-`Obligations.Read` and `Submissions.Write` scopes, and the admin-consent request are in
+`Obligations.Read`, `Submissions.Read`, and `Submissions.Write` scopes, and the admin-consent request are in
 [Entra setup](docs/entra-setup.md). It needs:
 
 - **A client secret** ("Certificate Secret required: Yes"). It expires, usually
@@ -231,12 +231,21 @@ their name and roles, or "You do not have access".
 
 The obligation calculations page calls waste-batteries-obligations-be with
 the signed-in user's Entra access token. Sign-in requests
-`api://<client-id>/Obligations.Read`. The obligations service accepts that
-access token when it has the `admin` role and `scp` of `Obligations.Read`, or
-a Defra ID token, on `GET /obligation-calculations`. An ID token is not sent
-and is refused. In defradev, admin consent has been granted for
-`Obligations.Read` and `Submissions.Write`. A sign-in that requests a scope
-without consent is rejected by Entra.
+`api://<client-id>/Obligations.Read`.
+The obligations service accepts that access token when it has the `admin` role
+and `scp` of `Obligations.Read`, or a Defra ID token, on
+`GET /obligation-calculations`. 
+
+The submissions service accepts it when `scp`
+contains `Submissions.Read`, with the `admin` role, on `GET /pom-submissions`
+and `GET /pom-submissions/{id}`. `Submissions.Write` is the scope for
+`POST /pom-submissions/upsert-batch`. 
+
+Sign-in does not request it until this
+website calls that route. An ID token is not sent and is refused.
+In defradev, admin consent has been granted for `Obligations.Read`, `Submissions.Read` and
+`Submissions.Write`. A sign-in that requests a scope without consent is rejected by
+Entra.
 
 #### Signing in locally and in CI
 

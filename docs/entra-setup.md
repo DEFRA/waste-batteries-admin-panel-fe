@@ -39,7 +39,7 @@ Do not put the client secret in this repo, in a ticket, or in a screenshot.
 | Application ID URI      | `api://4fe546c9-6e83-4503-8c5a-3ac7477afd88`                                 |
 | App role value          | `admin` (case-sensitive)                                                     |
 | Group                   | `AG-WASTE-BATTERIES-ADMIN`, object ID `afb60e05-2cb3-4be3-837d-c371d3fd2ef4` |
-| Delegated scopes        | `Obligations.Read`, `Submissions.Write`                                      |
+| Delegated scopes        | `Obligations.Read`, `Submissions.Read`, `Submissions.Write`                  |
 
 ### App role and group assignment
 
@@ -85,14 +85,16 @@ For each scope, on **Expose an API**, choose **Add a scope**:
 | Scope               | Admin consent display name   | Admin consent description       |
 | ------------------- | ---------------------------- | ------------------------------- |
 | `Obligations.Read`  | Read obligation calculations | Read obligation calculations    |
+| `Submissions.Read`  | Read submissions             | Allows user to read submissions |
 | `Submissions.Write` | Save submissions             | Allows user to save submissions |
 
-The blade is the same for any scope on this API. This screenshot was taken
-while adding `Submissions.Write`. `Obligations.Read` is the row behind it.
+The blade is the same for any scope on this API. Add `Submissions.Read` the
+same way. This screenshot was taken while adding `Submissions.Write`.
+`Obligations.Read` is the row behind it.
 
 ![Add a scope](entra/add-a-scope.png)
 
-Both scopes are saved here:
+The scopes already enabled are saved here:
 
 ![Expose an API, both scopes enabled](entra/expose-an-api.png)
 
@@ -121,7 +123,7 @@ Owning the app registration or the group does not enable **Grant admin
 consent**. The button stays grey. Only Cloud Application Admins can grant it,
 which is why the ServiceNow ticket is required.
 
-Both custom scopes are now granted in defradev:
+When custom scopes are granted in defradev:
 
 ![API permissions after consent](entra/api-permissions-granted.png)
 
@@ -132,10 +134,11 @@ Use the
 for updates to app registrations in **DefraDev**. A create or update in the
 **Defra** tenant is a change, not this form.
 
-`Obligations.Read` and `Submissions.Write` are already granted in defradev. Do not send
+`Obligations.Read`, `Submissions.Read` and `Submissions.Write` are already granted in defradev. Do not send
 this request again for them. For another scope, copy the request and update the scope names.
 
 The registration, role and group already exist. Ask only for the consent grant.
+
 
 | Field                              | Value                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -152,13 +155,14 @@ The registration, role and group already exist. Ask only for the consent grant.
 | Group description                  | none required. Existing group `AG-WASTE-BATTERIES-ADMIN`. Do not create a new group.                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | Additional information             | The app registration already exists. Please do not create an app, role, group, redirect URI, or implicit grant. On App registrations → waste-batteries-admin-panel-fe → API permissions, the delegated permission Submissions.Write (api://4fe546c9-6e83-4503-8c5a-3ac7477afd88/Submissions.Write) is already added and shows "Not granted for O365_DEFRADEV". Please click "Grant admin consent for O365_DEFRADEV" so that row shows Granted. Leave the existing Microsoft Graph User.Read permission as it is. |
 
+
 A sign-in that requests a scope which is not granted fails at Entra. Scopes
 that are already granted on that same sign-in fail with it.
 
 ### One registration for the website and the APIs
 
 The obligations API and the submissions API do not have their own app
-registrations. `Submissions.Write` is a scope on this website's registration.
+registrations. `Submissions.Read` and `Submissions.Write` are scopes on this website's registration.
 The name does not link to another registration. The submissions service
 authorises a call by checking the access token this registration issued.
 
@@ -177,27 +181,28 @@ sequenceDiagram
     participant API as Obligations or Submissions API
 
     User->>Site: Open a protected page
-    Site->>Entra: Sign in, request api://admin-panel/Obligations.Read
-    Entra->>Site: Access token, aud = api://admin-panel, scp = Obligations.Read, roles = admin
+    Site->>Entra: Sign in, request Obligations.Read and Submissions.Read
+    Entra->>Site: Access token, aud = api://admin-panel, scp = Obligations.Read Submissions.Read Submissions.Write, roles = admin
     Site->>API: Authorization Bearer access token
     API->>API: Check signature, issuer, audience, role and scope
     API->>Site: Response
 ```
 
-A sign-in can request `Obligations.Read` and `Submissions.Write` together.
-Both are on the same Application ID URI, so they share one audience and one
+`Obligations.Read`, `Submissions.Read` and `Submissions.Write` are scopes on
+this registration. All three are on the same Application ID URI, so they share one audience and one
 access token. The obligations API looks for `Obligations.Read`. The submissions
-API will look for `Submissions.Write`. Neither API asks Entra to approve the
-call.
+API will look for `Submissions.Read` or `Submissions.Write` depending on the endpoint being called. 
+Neither API asks Entra to approve the call.
 
-A separate submissions app registration would make `Submissions.Write` a
-second audience. One sign-in cannot return access tokens for two audiences.
+A separate submissions app registration would make `Submissions.Read` and
+`Submissions.Write` a second audience. One sign-in cannot return access tokens
+for two audiences.
 
 ### What the access token must contain
 
 Sign-in requests:
 
-`openid profile email offline_access api://4fe546c9-6e83-4503-8c5a-3ac7477afd88/Obligations.Read`
+`openid profile email offline_access api://4fe546c9-6e83-4503-8c5a-3ac7477afd88/Obligations.Read api://4fe546c9-6e83-4503-8c5a-3ac7477afd88/Submissions.Read api://4fe546c9-6e83-4503-8c5a-3ac7477afd88/Submissions.Write`
 
 The obligation calculations page sends that access token to
 waste-batteries-obligations-be. The API accepts it when `roles` contains
