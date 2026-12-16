@@ -139,7 +139,6 @@ this request again for them. For another scope, copy the request and update the 
 
 The registration, role and group already exist. Ask only for the consent grant.
 
-
 | Field                              | Value                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Confirm your requirement           | App registration config update                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
@@ -154,7 +153,6 @@ The registration, role and group already exist. Ask only for the consent grant.
 | Azure AD security group name       | none required                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | Group description                  | none required. Existing group `AG-WASTE-BATTERIES-ADMIN`. Do not create a new group.                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | Additional information             | The app registration already exists. Please do not create an app, role, group, redirect URI, or implicit grant. On App registrations → waste-batteries-admin-panel-fe → API permissions, the delegated permission Submissions.Write (api://4fe546c9-6e83-4503-8c5a-3ac7477afd88/Submissions.Write) is already added and shows "Not granted for O365_DEFRADEV". Please click "Grant admin consent for O365_DEFRADEV" so that row shows Granted. Leave the existing Microsoft Graph User.Read permission as it is. |
-
 
 A sign-in that requests a scope which is not granted fails at Entra. Scopes
 that are already granted on that same sign-in fail with it.
@@ -191,7 +189,7 @@ sequenceDiagram
 `Obligations.Read`, `Submissions.Read` and `Submissions.Write` are scopes on
 this registration. All three are on the same Application ID URI, so they share one audience and one
 access token. The obligations API looks for `Obligations.Read`. The submissions
-API will look for `Submissions.Read` or `Submissions.Write` depending on the endpoint being called. 
+API will look for `Submissions.Read` or `Submissions.Write` depending on the endpoint being called.
 Neither API asks Entra to approve the call.
 
 A separate submissions app registration would make `Submissions.Read` and

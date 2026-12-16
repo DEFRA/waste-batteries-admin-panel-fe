@@ -234,12 +234,12 @@ the signed-in user's Entra access token. Sign-in requests
 `api://<client-id>/Obligations.Read`.
 The obligations service accepts that access token when it has the `admin` role
 and `scp` of `Obligations.Read`, or a Defra ID token, on
-`GET /obligation-calculations`. 
+`GET /obligation-calculations`.
 
 The submissions service accepts it when `scp`
 contains `Submissions.Read`, with the `admin` role, on `GET /pom-submissions`
 and `GET /pom-submissions/{id}`. `Submissions.Write` is the scope for
-`POST /pom-submissions/upsert-batch`. 
+`POST /pom-submissions/upsert-batch`.
 
 Sign-in does not request it until this
 website calls that route. An ID token is not sent and is refused.
