@@ -1,7 +1,7 @@
 {% from "govuk/components/table/macro.njk" import govukTable %}
 
 {% if errorRows.length %}
-  <h2 class="govuk-heading-l">{{ errorRows.length }} {{ "error" if errorRows.length == 1 else "errors" }}</h2>
+  <h2 class="govuk-heading-l">File errors</h2>
   {{ govukTable({
     head: [{ text: "Row" }, { text: "Column" }, { text: "Error" }],
     rows: errorRows
