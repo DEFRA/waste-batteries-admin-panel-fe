@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto'
 import { strToU8, zipSync } from 'fflate'
 
 import { readFirstSheet, XlsxError } from './read-xlsx.js'
@@ -145,12 +146,15 @@ describe('#readFirstSheet', () => {
   })
 
   test('rejects a file that unzips to more than 50 MB, before unzipping it', () => {
-    // Zipping 51 MB for real is slow enough to time out in CI, so zip a tiny
-    // sheet and make the zip's central directory say it unzips to 51 MB
+    // Zipping 51 MB for real is slow enough to time out in CI, so zip a sheet
+    // and make the central directory say it unzips to 51 MB. fflate 0.8.4
+    // rejects a deflate member before the filter when that declared size is
+    // more than 1032 times the compressed size, so the sheet has to be
+    // incompressible and large enough to stay under that bound.
     const bomb = Buffer.from(
       zipSync({
         'xl/workbook.xml': strToU8(workbookXml),
-        'xl/worksheets/first.xml': strToU8('<worksheet/>')
+        'xl/worksheets/first.xml': randomBytes(80 * 1024)
       })
     )
     // The sheet is the last central directory entry; its size is at byte 24
