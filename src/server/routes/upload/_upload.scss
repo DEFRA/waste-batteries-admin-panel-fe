@@ -1,0 +1,22 @@
+@use 'govuk-frontend' as *;
+
+.upload-spinner {
+  box-sizing: border-box;
+  width: 60px;
+  height: 60px;
+  margin-bottom: govuk-spacing(6);
+  border: 6px solid govuk-colour('black', $variant: 'tint-80');
+  border-top-color: govuk-colour('blue');
+  border-radius: 50%;
+  animation: upload-spin 2s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes upload-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

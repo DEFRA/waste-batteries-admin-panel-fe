@@ -281,6 +281,35 @@ export const config = convict({
       default: null,
       env: 'OBLIGATIONS_API_URL'
     }
+  },
+  cdpUploader: {
+    url: {
+      doc: 'Base URL of the CDP uploader, no trailing slash. The default is the one in compose.yml',
+      format: 'url',
+      default: 'http://localhost:7337',
+      env: 'CDP_UPLOADER_URL'
+    },
+    bucket: {
+      doc: 'Full name of the S3 bucket the uploader delivers clean files to, e.g. dev-waste-batteries-admin-panel-uploads-c63f2 on CDP',
+      format: String,
+      default: 'waste-batteries-admin-panel-uploads',
+      env: 'CDP_UPLOADER_BUCKET'
+    }
+  },
+  s3: {
+    region: {
+      doc: 'AWS region of the uploads bucket',
+      format: String,
+      default: 'eu-west-2',
+      env: 'AWS_REGION'
+    },
+    endpoint: {
+      doc: 'S3 emulator URL, for local use only. Null uses AWS. The default is floci in compose.yml',
+      format: String,
+      nullable: true,
+      default: isProduction ? null : 'http://localhost:4567',
+      env: 'S3_ENDPOINT'
+    }
   }
 })
 

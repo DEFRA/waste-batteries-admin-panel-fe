@@ -101,7 +101,7 @@ jobs:
         id: start-compose
         run: |
           mkdir -p zap-reports
-          docker compose ${COMPOSE_FILE_ARGS} up -d --wait floci redis entra-stub frontend
+          docker compose ${COMPOSE_FILE_ARGS} up -d --wait floci redis entra-stub cdp-uploader frontend
           # ZAP is started without --wait: the image healthcheck probes localhost,
           # which the overlay remaps to the host gateway, so --wait would hang
           # until we override it — and even then the daemon can take >60s.

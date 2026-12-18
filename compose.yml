@@ -2,13 +2,43 @@ services:
   floci:
     image: hectorvent/floci:latest-aws
     ports:
-      - '4566:4566'
+      # 4567 on the host, so it can run next to another service's floci
+      - '4567:4566'
     env_file:
       - 'compose/aws.env'
     environment:
       FLOCI_DEFAULT_REGION: eu-west-2
     volumes:
       - ./compose/floci/start.d:/etc/floci/init/start.d:ro
+    networks:
+      - cdp-tenant
+
+  # The real CDP uploader, with its mock virus scanner: a file with "virus" in
+  # its name is rejected. See "Uploading files locally" in the README
+  cdp-uploader:
+    image: defradigital/cdp-uploader:latest
+    platform: linux/amd64
+    ports:
+      - '7337:7337'
+    depends_on:
+      floci:
+        condition: service_healthy
+    env_file:
+      - 'compose/aws.env'
+    environment:
+      PORT: 7337
+      NODE_ENV: development
+      AWS_EMF_ENVIRONMENT: Local
+      MOCK_VIRUS_SCAN_ENABLED: true
+      CONSUMER_BUCKETS: waste-batteries-admin-panel-uploads
+      S3_ENDPOINT: http://floci:4566
+      SQS_ENDPOINT: http://floci:4566
+      DYNAMODB_ENDPOINT: http://floci:4566
+      # floci needs full queue URLs; the uploader's defaults are queue names
+      SQS_SCAN_RESULTS: http://floci:4566/000000000000/cdp-clamav-results
+      SQS_SCAN_RESULTS_CALLBACK: http://floci:4566/000000000000/cdp-uploader-scan-results-callback.fifo
+      SQS_DOWNLOAD_REQUESTS: http://floci:4566/000000000000/cdp-uploader-download-requests
+      SQS_MOCK_CLAMAV: http://floci:4566/000000000000/mock-clamav
     networks:
       - cdp-tenant
 
