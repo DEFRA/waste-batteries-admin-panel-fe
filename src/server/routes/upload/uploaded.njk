@@ -3,8 +3,6 @@
 {% from "govuk/components/panel/macro.njk" import govukPanel %}
 
 {% block content %}
-  {% include "partials/temporary-banner.njk" %}
-
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
       {{ govukPanel({ titleText: heading, text: filename }) }}
