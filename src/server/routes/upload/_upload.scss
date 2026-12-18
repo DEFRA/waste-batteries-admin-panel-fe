@@ -1,0 +1,42 @@
+@use 'govuk-frontend' as *;
+
+// Same banner as the temporary pages in submit-frontend and obligations-fe
+.upload-temporary-banner {
+  margin-bottom: govuk-spacing(6);
+  padding: govuk-spacing(4);
+  border: 5px solid govuk-colour('black');
+  background-color: govuk-colour('yellow');
+  color: govuk-colour('black');
+}
+
+.upload-temporary-banner__label {
+  margin: 0;
+  @include govuk-font(48, $weight: bold);
+}
+
+.upload-temporary-banner__detail {
+  margin-top: govuk-spacing(2);
+  margin-bottom: 0;
+  @include govuk-font(19);
+}
+
+.upload-spinner {
+  box-sizing: border-box;
+  width: 60px;
+  height: 60px;
+  margin-bottom: govuk-spacing(6);
+  border: 6px solid govuk-colour('black', $variant: 'tint-80');
+  border-top-color: govuk-colour('blue');
+  border-radius: 50%;
+  animation: upload-spin 2s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes upload-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

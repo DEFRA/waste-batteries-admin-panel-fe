@@ -1,8 +1,7 @@
 """Builds the EB-382 test workbooks from Gareth Winter's NPWD template (npwd-template-headers-only.xlsx).
 
 Run: python3 -I make-fixtures.py   (stdlib only; rewrites the .xlsx files next to this script)
-Quarter is Q1-Q4, as in a real NPWD row. BPRN is the format the submit API accepts (BPRN-EA-2025-000101), not
-the legacy one in the real row we were shown (Caterpillar (NI) Ltd, BPRN01193, Q1), which is rejected.
+Quarter is Q1-Q4 and BPRN is 'BPRN' + 5 digits, as in a real NPWD row (Caterpillar (NI) Ltd, BPRN01193, Q1).
 The real export has a "Scheme Reference Number" column between "NPWD Code" and "BPRN" that Gareth's template lacks,
 so the header row is rewritten here in the real column order.
 """
@@ -66,36 +65,35 @@ BB, ERP, VP = 'BatteryBack', 'ERP UK Ltd', 'Valpak Ltd'
 
 # 7 submissions expected (row 11 has all tonnes blank, so it is omitted)
 build('handmade-valid.xlsx', [
-    member('Harbour Cells Ltd', BB, 'BPRN-EA-2025-000101', 2025, 1, 12.5, 0.25, 3),
-    member('Harbour Cells Ltd', BB, 'BPRN-EA-2025-000101', 2025, 2, 10.125, None, 4.5),   # NiCd blank -> 0.000
-    member('Harbour Cells Ltd', BB, 'BPRN-EA-2025-000101', 2025, 3, 11, 0, 2.75),          # whole number, zero
-    member('Harbour Cells Ltd', BB, 'BPRN-EA-2025-000101', 2025, 4, 9.999, 0.001, 1.1),
-    member('Northgate Power plc', ERP, 'BPRN-EA-2025-000202', 2025, 1, None, None, 47.985),
-    member('Northgate Power plc', ERP, 'BPRN-EA-2025-000202', 2025, 2, None, None, '3.250'),  # number stored as text
-    member('Quayside Batteries', VP, 'BPRN-EA-2025-000303', 2025, 1, 67.724, None, None),
-    member('Empty Quarter Ltd', VP, 'BPRN-EA-2025-000404', 2025, 1, None, None, None),       # all blank -> omitted
+    member('Harbour Cells Ltd', BB, 'BPRN00101', 2025, 1, 12.5, 0.25, 3),
+    member('Harbour Cells Ltd', BB, 'BPRN00101', 2025, 2, 10.125, None, 4.5),   # NiCd blank -> 0.000
+    member('Harbour Cells Ltd', BB, 'BPRN00101', 2025, 3, 11, 0, 2.75),          # whole number, zero
+    member('Harbour Cells Ltd', BB, 'BPRN00101', 2025, 4, 9.999, 0.001, 1.1),
+    member('Northgate Power plc', ERP, 'BPRN00202', 2025, 1, None, None, 47.985),
+    member('Northgate Power plc', ERP, 'BPRN00202', 2025, 2, None, None, '3.250'),  # number stored as text
+    member('Quayside Batteries', VP, 'BPRN00303', 2025, 1, 67.724, None, None),
+    member('Empty Quarter Ltd', VP, 'BPRN00404', 2025, 1, None, None, None),       # all blank -> omitted
 ])
 
 # Every row except 4 has at least one error; row 13 has four (proves all errors are reported)
 build('handmade-row-errors.xlsx', [
-    member('Good Row Ltd', BB, 'BPRN-EA-2025-000101', 2025, 1, 1, 2, 3),                     # row 4: valid
+    member('Good Row Ltd', BB, 'BPRN00101', 2025, 1, 1, 2, 3),                     # row 4: valid
     member('No Bprn Ltd', BB, '', 2025, 1, 1, 2, 3, npwd='NPWD99999'),            # row 5: MISSING_BPRN
-    member('Good Row Ltd', BB, 'BPRN-EA-2025-000101', 2025, 1, 4, 5, 6),                     # row 6: DUPLICATE_SUBMISSION (of row 4)
-    member('Bad Tonnes Ltd', BB, 'BPRN-EA-2025-000202', 2025, 1, 'abc', 2, 3),               # row 7: INVALID_TONNES (not a number)
-    member('Negative Ltd', BB, 'BPRN-EA-2025-000303', 2025, 1, -1.5, 2, 3),                  # row 8: INVALID_TONNES (negative)
-    member('Too Precise Ltd', BB, 'BPRN-EA-2025-000404', 2025, 1, 1.2345, 2, 3),             # row 9: INVALID_TONNES (4 dp)
-    member('Unknown Scheme Ltd', 'Acme Recycling', 'BPRN-EA-2025-000505', 2025, 1, 1, 2, 3), # row 10: UNKNOWN_SCHEME
-    member('', BB, 'BPRN-EA-2025-000606', 2025, 1, 1, 2, 3),                                 # row 11: MISSING_COMPANY_NAME
-    member('Bad Period Ltd', BB, 'BPRN-EA-2025-000707', 2025, 5, 1, 2, 3),                   # row 12: INVALID_QUARTER
+    member('Good Row Ltd', BB, 'BPRN00101', 2025, 1, 4, 5, 6),                     # row 6: DUPLICATE_SUBMISSION (of row 4)
+    member('Bad Tonnes Ltd', BB, 'BPRN00202', 2025, 1, 'abc', 2, 3),               # row 7: INVALID_TONNES (not a number)
+    member('Negative Ltd', BB, 'BPRN00303', 2025, 1, -1.5, 2, 3),                  # row 8: INVALID_TONNES (negative)
+    member('Too Precise Ltd', BB, 'BPRN00404', 2025, 1, 1.2345, 2, 3),             # row 9: INVALID_TONNES (4 dp)
+    member('Unknown Scheme Ltd', 'Acme Recycling', 'BPRN00505', 2025, 1, 1, 2, 3), # row 10: UNKNOWN_SCHEME
+    member('', BB, 'BPRN00606', 2025, 1, 1, 2, 3),                                 # row 11: MISSING_COMPANY_NAME
+    member('Bad Period Ltd', BB, 'BPRN00707', 2025, 5, 1, 2, 3),                   # row 12: INVALID_QUARTER
     member('Many Faults Ltd', 'Acme Recycling', '', 'last year', 1, 'x', 2, 3),    # row 13: UNKNOWN_SCHEME, MISSING_BPRN, INVALID_YEAR, INVALID_TONNES
-    member('No Ref Ltd', BB, 'BPRN-EA-2025-000808', 2025, 1, 1, 2, 3, ref=''),              # row 14: MISSING_SCHEME_REF
-    member('Legacy Bprn Ltd', BB, 'BPRN01193', 2025, 1, 1, 2, 3),                 # row 15: INVALID_BPRN (legacy format)
-    member('Wrong Year Ltd', BB, 'BPRN-EA-2024-000909', 2025, 1, 1, 2, 3),        # row 16: BPRN_YEAR_MISMATCH
+    member('No Ref Ltd', BB, 'BPRN00808', 2025, 1, 1, 2, 3, ref=''),              # row 14: MISSING_SCHEME_REF
+    member('Bad Bprn Ltd', BB, 'BPRN-EA-2025-000909', 2025, 1, 1, 2, 3),          # row 15: INVALID_BPRN (not BPRN + 5 digits)
 ])
 
 # File-level error: the "Other Tonnes" header is blank -> MISSING_COLUMN, no rows parsed
 build('handmade-missing-column.xlsx',
-      [member('Harbour Cells Ltd', BB, 'BPRN-EA-2025-000101', 2025, 1, 1, 2, 3)],
+      [member('Harbour Cells Ltd', BB, 'BPRN00101', 2025, 1, 1, 2, 3)],
       drop='Other Tonnes')
 
 # Real headers, no data rows -> EMPTY_SPREADSHEET

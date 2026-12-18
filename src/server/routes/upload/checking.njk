@@ -1,0 +1,16 @@
+{% extends 'layouts/page.njk' %}
+
+{% block content %}
+  {% include "partials/temporary-banner.njk" %}
+
+  {# application.js reloads the page once this attribute is gone from it. Not a
+     meta refresh, which fails WCAG 2.2.1 #}
+  <div class="govuk-grid-row" data-checking-upload>
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-xl">{{ heading }}</h1>
+      <p class="govuk-body">This usually takes a few seconds.</p>
+      <div class="upload-spinner" aria-hidden="true"></div>
+      <p class="govuk-body">If you've waited more than a minute, <a class="govuk-link" href="">check again</a> or <a class="govuk-link" href="/upload">upload the file again</a>.</p>
+    </div>
+  </div>
+{% endblock %}

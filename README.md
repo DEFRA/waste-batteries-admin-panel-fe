@@ -14,6 +14,7 @@ Core delivery platform Node.js Frontend Template
   - [Setup](#setup)
   - [Development](#development)
   - [Authentication](#authentication)
+  - [Uploading files locally](#uploading-files-locally)
   - [Header and footer components](#header-and-footer-components)
   - [Production](#production)
   - [Npm scripts](#npm-scripts)
@@ -361,6 +362,52 @@ To see what the stub received, run `docker compose logs entra-stub`.
 
 The stub image is pinned in `compose.yml`. When updating it, run
 `npm run test:e2e` to check sign-in still works.
+
+### Uploading files locally
+
+`/upload` sends files through the
+[CDP uploader](https://github.com/DEFRA/cdp-uploader), so this app never
+receives an unscanned file:
+
+1. **App:** `GET /upload` calls the uploader's `POST /initiate` with a redirect
+   to `/upload/status/{ref}` (`ref` is our random ID), and saves `ref` →
+   `uploadId` in the session.
+2. **Uploader:** receives the form post at its one-use `uploadUrl`, checks the
+   type and size, redirects the browser, virus scans the file and puts it in
+   our bucket.
+3. **App:** `/upload/status/{ref}` polls `GET /status/{uploadId}`, showing
+   "We're checking your file" until the scan is done, then reads the file from
+   S3, checks the spreadsheet and shows the result.
+
+Using our `ref`, not the `uploadId`, means users can only open their own
+uploads. It works for the session, at most 4 hours (`SESSION_COOKIE_TTL`), even
+after the browser closes; then it is "Page not found", but the file stays in
+the bucket.
+
+Locally, [compose.yml](compose.yml) runs the real uploader against floci. Its
+mock virus scanner rejects any file with `virus` in its name. Try it with
+[e2e/fixtures/](e2e/fixtures) at <http://localhost:3003/upload>:
+
+```bash
+docker compose up -d cdp-uploader entra-stub
+npm run dev
+```
+
+To list uploaded files (stored under generated IDs, not their names):
+
+```bash
+# Locally
+docker compose exec floci aws s3 ls s3://waste-batteries-admin-panel-uploads --recursive
+# On CDP: launch Terminal from this service in the CDP Portal (not available in prod)
+aws s3 ls s3://dev-waste-batteries-admin-panel-uploads-c63f2 --recursive
+```
+
+On CDP, set these per environment in `cdp-app-config`:
+
+| Variable              | Value                                                                                                                                                     |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CDP_UPLOADER_URL`    | `https://cdp-uploader.<env>.cdp-int.defra.cloud`                                                                                                          |
+| `CDP_UPLOADER_BUCKET` | Full name from the service's Resources tab in the [CDP Portal](https://portal.cdp-int.defra.cloud/), e.g. `dev-waste-batteries-admin-panel-uploads-c63f2` |
 
 ### Header and footer components
 

@@ -1,0 +1,39 @@
+{% extends 'layouts/page.njk' %}
+
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "govuk/components/file-upload/macro.njk" import govukFileUpload %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+
+{% block content %}
+  {% include "partials/temporary-banner.njk" %}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      {% if error %}
+        {{ govukErrorSummary({
+          titleText: "There is a problem",
+          errorList: [{ text: error, href: "#file" }]
+        }) }}
+      {% endif %}
+
+      <h1 class="govuk-heading-xl">{{ heading }}</h1>
+
+      {# Posts to the CDP uploader, so there is no crumb field #}
+      <form action="{{ uploadUrl }}" method="post" enctype="multipart/form-data" novalidate>
+        {{ govukFileUpload({
+          id: "file",
+          name: "file",
+          javascript: true,
+          label: { text: "Upload your file", classes: "govuk-label--m" },
+          hint: { text: "The file must be an Excel .xlsx spreadsheet, smaller than 5MB" },
+          attributes: { accept: ".xlsx" },
+          errorMessage: { text: error } if error
+        }) }}
+
+        {{ govukButton({ text: "Upload", preventDoubleClick: true }) }}
+      </form>
+    </div>
+  </div>
+
+  {% include "partials/pom-import-result.njk" %}
+{% endblock %}

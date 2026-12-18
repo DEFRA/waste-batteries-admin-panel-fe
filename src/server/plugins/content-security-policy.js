@@ -1,5 +1,7 @@
 import Blankie from 'blankie'
 
+import { config } from '#/config/config.js'
+
 /**
  * Manage content security policies.
  * @satisfies {import('@hapi/hapi').Plugin}
@@ -22,7 +24,11 @@ const contentSecurityPolicy = {
     frameSrc: ['self', 'data:'],
     objectSrc: ['none'],
     frameAncestors: ['none'],
-    formAction: ['self'],
+    // The upload form posts to the CDP uploader. On CDP that is a path on this
+    // service's own domain; locally it is another port
+    formAction: config.get('isProduction')
+      ? ['self']
+      : ['self', new URL(config.get('cdpUploader.url')).origin],
     manifestSrc: ['self'],
     generateNonces: false
   }

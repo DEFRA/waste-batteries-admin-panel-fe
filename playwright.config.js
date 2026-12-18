@@ -102,6 +102,13 @@ export default defineConfig({
       timeout: 300000
     },
     {
+      // Brings up floci too, for its bucket and queues
+      command: 'docker compose up cdp-uploader',
+      url: 'http://localhost:7337/health',
+      reuseExistingServer: true,
+      timeout: 300000
+    },
+    {
       command: 'node e2e/support/obligations-stub.js',
       port: obligationsStub.port,
       reuseExistingServer: false
