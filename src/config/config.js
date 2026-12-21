@@ -304,7 +304,7 @@ export const config = convict({
       env: 'AWS_REGION'
     },
     endpoint: {
-      doc: 'S3 emulator URL, for local use only. Null uses AWS. The default is floci in compose.yml',
+      doc: 'S3 URL. CDP sets it to real S3 in every environment. Locally the default is floci in compose.yml',
       format: String,
       nullable: true,
       default: isProduction ? null : 'http://localhost:4567',
