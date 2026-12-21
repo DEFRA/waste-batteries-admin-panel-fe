@@ -33,18 +33,18 @@ describe('#parseWorkbook', () => {
         compliancePeriodQuarter: 'Quarter 1',
         dataBasis: 'Actual',
         tonnageEntries: [
-          { classification: { chemistry: 'lead acid' }, tonnes: '12.500' },
-          { classification: { chemistry: 'nickel cadmium' }, tonnes: '0.250' },
-          { classification: { chemistry: 'other' }, tonnes: '3.000' }
+          { classification: { chemistry: 'Lead-acid' }, tonnes: '12.500' },
+          { classification: { chemistry: 'Nickel-cadmium' }, tonnes: '0.250' },
+          { classification: { chemistry: 'Other' }, tonnes: '3.000' }
         ]
       })
     })
 
     test('treats a blank chemistry as 0', () => {
       expect(result.submissions[1].tonnageEntries).toEqual([
-        { classification: { chemistry: 'lead acid' }, tonnes: '10.125' },
-        { classification: { chemistry: 'nickel cadmium' }, tonnes: '0.000' },
-        { classification: { chemistry: 'other' }, tonnes: '4.500' }
+        { classification: { chemistry: 'Lead-acid' }, tonnes: '10.125' },
+        { classification: { chemistry: 'Nickel-cadmium' }, tonnes: '0.000' },
+        { classification: { chemistry: 'Other' }, tonnes: '4.500' }
       ])
     })
 

@@ -28,9 +28,9 @@ Each tonnage entry is `{ classification: { chemistry }, tonnes }`:
 
 | Column               | `chemistry`      |
 | -------------------- | ---------------- |
-| Lead Acid Tonnes     | `lead acid`      |
-| Nickel Cadium Tonnes | `nickel cadmium` |
-| Other Tonnes         | `other`          |
+| Lead Acid Tonnes     | `Lead-acid`      |
+| Nickel Cadium Tonnes | `Nickel-cadmium` |
+| Other Tonnes         | `Other`          |
 
 - `tonnes` is a string with exactly 3 decimal places (`12.5` becomes `12.500`). It is padded as text and never goes through a float.
 - A blank tonnes cell counts as `0.000`. A row with all three tonnes blank is skipped: it isn't a submission.
@@ -83,7 +83,7 @@ The same shapes as the JSDoc in [parse-workbook.js](parse-workbook.js), for refe
 
 ```ts
 type Quarter = 'Quarter 1' | 'Quarter 2' | 'Quarter 3' | 'Quarter 4'
-type Chemistry = 'lead acid' | 'nickel cadmium' | 'other'
+type Chemistry = 'Lead-acid' | 'Nickel-cadmium' | 'Other'
 type TonnesColumn = 'Lead Acid Tonnes' | 'Nickel Cadium Tonnes' | 'Other Tonnes'
 
 type PomRequest = {
