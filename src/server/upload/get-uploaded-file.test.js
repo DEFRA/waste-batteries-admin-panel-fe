@@ -1,7 +1,8 @@
 import { S3Client } from '@aws-sdk/client-s3'
 import { vi } from 'vitest'
 
-import { getUploadedFile } from './get-uploaded-file.js'
+import { config } from '#/config/config.js'
+import { getUploadedFile, s3Options } from './get-uploaded-file.js'
 
 describe('#getUploadedFile', () => {
   test('Should read the file from the uploads bucket', async () => {
@@ -16,5 +17,18 @@ describe('#getUploadedFile', () => {
       Bucket: 'waste-batteries-admin-panel-uploads',
       Key: 'upload-1/file-1'
     })
+  })
+
+  test('Should use the task role, not the emulator login, on CDP', () => {
+    config.set('isProduction', true)
+    config.set('s3.endpoint', 'https://s3.eu-west-2.amazonaws.com')
+
+    expect(s3Options()).toEqual({
+      region: 'eu-west-2',
+      endpoint: 'https://s3.eu-west-2.amazonaws.com'
+    })
+
+    config.set('isProduction', false)
+    config.set('s3.endpoint', 'http://localhost:4567')
   })
 })

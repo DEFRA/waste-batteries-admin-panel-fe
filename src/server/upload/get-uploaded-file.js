@@ -2,17 +2,23 @@ import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3'
 
 import { config } from '#/config/config.js'
 
-const endpoint = config.get('s3.endpoint')
+/**
+ * CDP sets S3_ENDPOINT to real S3 in every environment, so only NODE_ENV
+ * tells the local emulator apart. On CDP the task role's credentials are used.
+ */
+export function s3Options() {
+  const endpoint = config.get('s3.endpoint')
+  return {
+    region: config.get('s3.region'),
+    ...(endpoint && { endpoint }),
+    ...(!config.get('isProduction') && {
+      forcePathStyle: true,
+      credentials: { accessKeyId: 'test', secretAccessKey: 'test' }
+    })
+  }
+}
 
-const s3 = new S3Client({
-  region: config.get('s3.region'),
-  // Only set locally, for the S3 emulator. On CDP the task role is used
-  ...(endpoint && {
-    endpoint,
-    forcePathStyle: true,
-    credentials: { accessKeyId: 'test', secretAccessKey: 'test' }
-  })
-})
+const s3 = new S3Client(s3Options())
 
 /**
  * Reads a scanned file from the panel's bucket.
