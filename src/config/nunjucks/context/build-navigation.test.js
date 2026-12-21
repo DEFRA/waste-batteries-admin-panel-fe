@@ -26,6 +26,11 @@ describe('#buildNavigation', () => {
       },
       {
         current: false,
+        text: 'Upload',
+        href: '/upload'
+      },
+      {
+        current: false,
         text: 'Auth test',
         href: '/auth-test'
       }
@@ -48,6 +53,11 @@ describe('#buildNavigation', () => {
         current: false,
         text: 'Obligations',
         href: '/obligations'
+      },
+      {
+        current: false,
+        text: 'Upload',
+        href: '/upload'
       },
       {
         current: false,

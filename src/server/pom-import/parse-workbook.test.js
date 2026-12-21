@@ -108,7 +108,8 @@ describe('#parseWorkbook', () => {
       [10, 'UNKNOWN_SCHEME'],
       [11, 'MISSING_COMPANY_NAME'],
       [12, 'INVALID_QUARTER'],
-      [14, 'MISSING_SCHEME_REF']
+      [14, 'MISSING_SCHEME_REF'],
+      [15, 'INVALID_BPRN']
     ])('row %i has %s', (row, code) => {
       expect(codesOnRow(row)).toEqual([code])
     })
@@ -128,6 +129,15 @@ describe('#parseWorkbook', () => {
         row: 6,
         firstRow: 4,
         message: 'BPRN, year and quarter already used on row 4'
+      })
+    })
+
+    test('says what a valid BPRN looks like', () => {
+      expect(result.errors.find((e) => e.row === 15)).toEqual({
+        code: 'INVALID_BPRN',
+        row: 15,
+        value: 'BPRN-EA-2025-000909',
+        message: 'BPRN must be BPRN followed by 5 digits, such as BPRN01193'
       })
     })
 

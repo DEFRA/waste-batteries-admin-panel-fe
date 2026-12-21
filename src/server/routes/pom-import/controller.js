@@ -1,23 +1,17 @@
 import { parseWorkbook } from '#/server/pom-import/parse-workbook.js'
+import { resultView } from '#/server/pom-import/result-view.js'
 
 const heading = 'Import an NPWD POM spreadsheet'
 const view = 'pom-import/index'
 const maxUploadBytes = 5_242_880 // 5 MB zipped; read-xlsx.js caps the unzipped size
 
 function viewModel({ fileError, result } = {}) {
-  const errors = result?.ok === false ? result.errors : []
-
   return {
     pageTitle: fileError ? `Error: ${heading}` : heading,
     heading,
     fileError,
     errorList: fileError ? [{ text: fileError, href: '#file' }] : [],
-    submissions: result?.ok ? result.submissions : undefined,
-    errorRows: errors.map((error) => [
-      { text: error.row ?? '' },
-      { text: error.column ?? '' },
-      { text: error.message }
-    ])
+    ...resultView(result)
   }
 }
 

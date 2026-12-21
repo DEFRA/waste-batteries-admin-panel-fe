@@ -9,6 +9,8 @@ Playwright journeys, grouped by area under [journeys/](journeys):
 - [journeys/pom-import/](journeys/pom-import), tagged `@pom-import` — uploading
   an NPWD workbook to the temporary POM import test page (EB-382), using the
   workbooks in [fixtures/](fixtures)
+- [journeys/upload/](journeys/upload), tagged `@upload` — uploading a workbook
+  through the CDP uploader (EB-381), which Playwright starts from `compose.yml`
 - [journeys/zap/](journeys/zap) — a post-suite assertion against OWASP ZAP
   when the proxy is on
 

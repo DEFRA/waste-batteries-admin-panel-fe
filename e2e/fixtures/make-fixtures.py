@@ -88,6 +88,7 @@ build('handmade-row-errors.xlsx', [
     member('Bad Period Ltd', BB, 'BPRN00707', 2025, 5, 1, 2, 3),                   # row 12: INVALID_QUARTER
     member('Many Faults Ltd', 'Acme Recycling', '', 'last year', 1, 'x', 2, 3),    # row 13: UNKNOWN_SCHEME, MISSING_BPRN, INVALID_YEAR, INVALID_TONNES
     member('No Ref Ltd', BB, 'BPRN00808', 2025, 1, 1, 2, 3, ref=''),              # row 14: MISSING_SCHEME_REF
+    member('Bad Bprn Ltd', BB, 'BPRN-EA-2025-000909', 2025, 1, 1, 2, 3),          # row 15: INVALID_BPRN (not BPRN + 5 digits)
 ])
 
 # File-level error: the "Other Tonnes" header is blank -> MISSING_COLUMN, no rows parsed

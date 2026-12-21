@@ -13,6 +13,11 @@ async function signInAs(page, user, path = '/auth-test') {
 const fixture = (name) =>
   new URL(`../../fixtures/${name}`, import.meta.url).pathname
 
+async function uploadFile(page, name) {
+  await page.locator('input[type=file]').setInputFiles(fixture(name))
+  await page.getByRole('button', { name: 'Upload', exact: true }).click()
+}
+
 /** Each page, and how to reach it. */
 const pages = [
   { name: 'Home (signed out)', path: '/' },
@@ -76,11 +81,69 @@ const pages = [
     }
   },
   {
+    name: 'Upload (signed in)',
+    path: '/upload',
+    act: (page) => signInAs(page, users.admin, '/upload')
+  },
+  {
+    name: 'Upload with no file chosen',
+    path: '/upload',
+    hasErrors: true,
+    act: async (page) => {
+      await signInAs(page, users.admin, '/upload')
+      await page.getByRole('button', { name: 'Upload', exact: true }).click()
+      await page.getByRole('alert').waitFor()
+    }
+  },
+  {
+    name: 'Upload being checked',
+    path: '/upload',
+    act: async (page) => {
+      await signInAs(page, users.admin, '/upload')
+      // Stops the page reloading itself when the scan finishes mid-test
+      await page.addInitScript(() => {
+        window.setInterval = () => 0
+      })
+      await uploadFile(page, 'handmade-valid.xlsx')
+      await page
+        .getByRole('heading', { name: "We're checking your file" })
+        .waitFor()
+    }
+  },
+  {
+    name: 'Upload with row errors',
+    path: '/upload',
+    hasErrors: true,
+    act: async (page) => {
+      await signInAs(page, users.admin, '/upload')
+      await uploadFile(page, 'handmade-row-errors.xlsx')
+      await page.getByRole('table').waitFor()
+    }
+  },
+  {
+    name: 'File uploaded',
+    path: '/upload',
+    act: async (page) => {
+      await signInAs(page, users.admin, '/upload')
+      await uploadFile(page, 'handmade-valid.xlsx')
+      await page.getByRole('heading', { name: 'File uploaded' }).waitFor()
+    }
+  },
+  {
     name: 'No access',
     path: '/auth-test',
     act: (page) => signInAs(page, users.noRoles)
   }
 ]
+
+/**
+ * False positive on the GOV.UK file upload button. Its name is its label plus
+ * all its visible text ("Upload your file, No file chosen, Choose file or drop
+ * file"), but axe trips on the visually hidden comma in the middle.
+ */
+const isNotFileUploadName = ({ id, nodes }) =>
+  id !== 'label-content-name-mismatch' ||
+  nodes.some(({ html }) => !html.includes('govuk-file-upload-button'))
 
 test.describe('Accessibility', { tag: '@a11y' }, () => {
   for (const { name, path, act, hasErrors } of pages) {
@@ -109,12 +172,14 @@ test.describe('Accessibility', { tag: '@a11y' }, () => {
         .analyze()
 
       expect(
-        violations.map(({ id, impact, help, nodes }) => ({
-          id,
-          impact,
-          help,
-          targets: nodes.map((node) => node.target.join(' '))
-        }))
+        violations
+          .filter(isNotFileUploadName)
+          .map(({ id, impact, help, nodes }) => ({
+            id,
+            impact,
+            help,
+            targets: nodes.map((node) => node.target.join(' '))
+          }))
       ).toEqual([])
     })
 

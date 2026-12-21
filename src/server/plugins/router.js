@@ -6,6 +6,7 @@ import { home } from '../routes/home/index.js'
 import { obligationDetail } from '../routes/obligation-detail/index.js'
 import { obligations } from '../routes/obligations/index.js'
 import { pomImport } from '../routes/pom-import/index.js'
+import { upload } from '../routes/upload/index.js'
 
 export const router = {
   plugin: {
@@ -22,7 +23,8 @@ export const router = {
         authRoutes,
         obligations,
         obligationDetail,
-        pomImport
+        pomImport,
+        upload
       ])
     }
   }
