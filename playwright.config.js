@@ -2,6 +2,7 @@ import { defineConfig, devices } from '@playwright/test'
 
 import { appInstances } from './e2e/support/app-instances.js'
 import { entraStub } from './e2e/support/entra-stub.js'
+import { caseManagementStub } from './e2e/support/case-management-stub.js'
 import { obligationsStub } from './e2e/support/obligations-stub.js'
 
 const zapProxyUrl = process.env.ZAP_PROXY_URL
@@ -111,6 +112,11 @@ export default defineConfig({
     {
       command: 'node e2e/support/obligations-stub.js',
       port: obligationsStub.port,
+      reuseExistingServer: false
+    },
+    {
+      command: 'node e2e/support/case-management-stub.js',
+      port: caseManagementStub.port,
       reuseExistingServer: false
     },
     ...Object.values(appInstances).map((instance) => ({

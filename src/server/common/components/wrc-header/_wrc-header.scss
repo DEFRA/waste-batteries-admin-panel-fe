@@ -1,12 +1,12 @@
 // Copied from DEFRA/waste-regulator-components-fe v0.3.1 (dist/wrc/components/header)
-@use "govuk-frontend" as *;
-@use "variables" as *;
+@use 'govuk-frontend' as *;
+@use 'variables' as *;
 
 // -----------------------------------------------------------------------------
 // Header
 // -----------------------------------------------------------------------------
 .defra-internal-header {
-  background-color: govuk-colour("white");
+  background-color: govuk-colour('white');
 
   // The green keyline closes the bar, whether or not the navigation follows it.
   // Paired, it also separates the white bar from the green band below.
@@ -56,7 +56,7 @@
     // painted black on black in dark forced-colours mode and disappears.
     // See govuk-frontend/dist/govuk/components/footer/_index.scss:100-122
     &::before {
-      content: "";
+      content: '';
       position: absolute;
       top: 1px;
       // Gap between the green keyline and the crest. Off the GDS spacing scale
@@ -65,15 +65,14 @@
       left: 8px;
       width: 36px;
       height: 34px;
-      background: govuk-image-url("govuk-crest.svg") no-repeat 50% 0 / auto 34px;
-
+      background: govuk-image-url('govuk-crest.svg') no-repeat 50% 0 / auto 34px;
     }
   }
 
   &__main {
     // Even top and bottom, so the content sits clear of the keyline.
-    @include govuk-responsive-padding(4, "top");
-    @include govuk-responsive-padding(4, "bottom");
+    @include govuk-responsive-padding(4, 'top');
+    @include govuk-responsive-padding(4, 'bottom');
     display: flex;
     // Below ~390px the lock-up and the account menu cannot share a row without
     // pushing the page into horizontal scroll (WCAG 1.4.10 Reflow). Let the
@@ -117,8 +116,8 @@
 @supports ((-webkit-mask-position: initial) or (mask-position: initial)) {
   .defra-internal-header__logo::before {
     background: currentcolor;
-    -webkit-mask: govuk-image-url("govuk-crest.svg") no-repeat 50% 0 / auto 34px;
-    mask: govuk-image-url("govuk-crest.svg") no-repeat 50% 0 / auto 34px;
+    -webkit-mask: govuk-image-url('govuk-crest.svg') no-repeat 50% 0 / auto 34px;
+    mask: govuk-image-url('govuk-crest.svg') no-repeat 50% 0 / auto 34px;
   }
 
   // currentcolor is not computed correctly in forced-colours mode, so

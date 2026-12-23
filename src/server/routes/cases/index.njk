@@ -1,0 +1,138 @@
+{% extends 'layouts/page.njk' %}
+
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
+{% from "govuk/components/pagination/macro.njk" import govukPagination %}
+
+{% macro sortableHeader(column, classes) %}
+  <th class="govuk-table__header {{ classes }}" scope="col" aria-sort="{{ column.ariaSort }}">
+    <a class="govuk-link govuk-link--no-visited-state" href="{{ column.href }}">{{ column.text }}</a>
+  </th>
+{% endmacro %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-full">
+      {% if errorList.length %}
+        {{ govukErrorSummary({
+          titleText: "There is a problem",
+          errorList: errorList
+        }) }}
+      {% endif %}
+
+      {% if successMessage %}
+        {{ govukNotificationBanner({
+          type: "success",
+          text: successMessage
+        }) }}
+      {% endif %}
+
+      {% if problemMessage %}
+        {{ govukNotificationBanner({
+          text: problemMessage
+        }) }}
+      {% endif %}
+
+      <h1 class="govuk-heading-xl">{{ heading }}</h1>
+
+      <div class="govuk-tabs">
+        <h2 class="govuk-tabs__title">Contents</h2>
+        <ul class="govuk-tabs__list">
+          {% for tab in tabs %}
+            <li class="govuk-tabs__list-item{% if tab.current %} govuk-tabs__list-item--selected{% endif %}">
+              <a class="govuk-tabs__tab" href="{{ tab.href }}"{% if tab.current %} aria-current="page"{% endif %}>{{ tab.text }}</a>
+            </li>
+          {% endfor %}
+        </ul>
+
+        <div class="govuk-tabs__panel" id="{{ panelId }}">
+          {% if totalCount %}
+            <p class="govuk-body-l govuk-!-margin-bottom-4">
+              <strong>{{ totalCount }}</strong> {{ countDescription }}
+            </p>
+
+            {% if selection %}
+              <form method="post" action="{{ selection.action }}" novalidate>
+                <input type="hidden" name="crumb" value="{{ crumb }}">
+                <input type="hidden" name="tab" value="{{ listQuery.tab }}">
+                <input type="hidden" name="sort" value="{{ listQuery.sort }}">
+                <input type="hidden" name="dir" value="{{ listQuery.dir }}">
+                <input type="hidden" name="page" value="{{ listQuery.page }}">
+
+                <button type="submit" class="govuk-button {{ selection.buttonClasses }} govuk-!-margin-bottom-4" data-module="govuk-button">
+                  {{ selection.buttonText }}<span class="govuk-visually-hidden"> {{ selection.buttonHiddenText }}</span>
+                </button>
+            {% endif %}
+
+            <div class="app-scrollable-pane" role="region" aria-label="{{ tableCaption }}" tabindex="0">
+              <table class="govuk-table">
+                <caption class="govuk-table__caption govuk-visually-hidden">{{ tableCaption }}</caption>
+                <thead class="govuk-table__head">
+                  <tr class="govuk-table__row">
+                    {% if selection %}
+                      <td class="govuk-table__header app-select-cell">
+                        <div class="govuk-checkboxes govuk-checkboxes--small" hidden>
+                          <div class="govuk-checkboxes__item">
+                            <input class="govuk-checkboxes__input" type="checkbox" id="select-all-cases" data-select-all-rows>
+                            <label class="govuk-label govuk-checkboxes__label" for="select-all-cases">
+                              <span class="govuk-visually-hidden">Select all</span>
+                            </label>
+                          </div>
+                        </div>
+                      </td>
+                    {% endif %}
+                    {{ sortableHeader(nameColumn, "govuk-!-width-one-third") }}
+                    <th class="govuk-table__header" scope="col">Organisation ID</th>
+                    {{ sortableHeader(dateColumn) }}
+                    {{ sortableHeader(statusColumn) }}
+                  </tr>
+                </thead>
+                <tbody class="govuk-table__body">
+                  {% for row in rows %}
+                    <tr class="govuk-table__row">
+                      {% if selection %}
+                        <td class="govuk-table__cell app-select-cell">
+                          <div class="govuk-checkboxes govuk-checkboxes--small">
+                            <div class="govuk-checkboxes__item">
+                              <input class="govuk-checkboxes__input" type="checkbox" name="caseIds" id="{{ row.checkboxId }}" value="{{ row.caseId }}">
+                              <label class="govuk-label govuk-checkboxes__label" for="{{ row.checkboxId }}">
+                                <span class="govuk-visually-hidden">Select {{ row.organisationName }}</span>
+                              </label>
+                            </div>
+                          </div>
+                        </td>
+                      {% endif %}
+                      <td class="govuk-table__cell">
+                        <a class="govuk-link govuk-link--no-visited-state" href="{{ row.href }}">{{ row.organisationName }}</a>
+                      </td>
+                      <td class="govuk-table__cell">{{ row.organisationId }}</td>
+                      <td class="govuk-table__cell">{{ row.submittedAt | formatDate('d MMMM yyyy') }}</td>
+                      <td class="govuk-table__cell">
+                        <strong class="govuk-tag {{ row.status.tagClass }}">{{ row.status.text }}</strong>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+
+            {% if selection %}
+              </form>
+            {% endif %}
+
+            {% if pagination %}
+              {{ govukPagination({
+                landmarkLabel: "Results pages",
+                items: pagination.items,
+                previous: pagination.previous,
+                next: pagination.next
+              }) }}
+            {% endif %}
+          {% else %}
+            <p class="govuk-body">There are no {{ countDescription }}.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

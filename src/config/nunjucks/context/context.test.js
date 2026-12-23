@@ -79,6 +79,11 @@ describe('context and cache', () => {
             },
             {
               current: false,
+              text: 'Cases',
+              href: '/cases'
+            },
+            {
+              current: false,
               text: 'Upload',
               href: '/upload'
             },
@@ -205,6 +210,11 @@ describe('context and cache', () => {
               current: false,
               text: 'Obligations',
               href: '/obligations'
+            },
+            {
+              current: false,
+              text: 'Cases',
+              href: '/cases'
             },
             {
               current: false,

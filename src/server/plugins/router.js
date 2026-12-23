@@ -1,6 +1,8 @@
 import { about } from '../routes/about/index.js'
 import { authTest } from '../routes/auth-test/index.js'
 import { authRoutes } from '../routes/auth/index.js'
+import { caseDetail } from '../routes/case-detail/index.js'
+import { cases } from '../routes/cases/index.js'
 import { health } from '../routes/health/index.js'
 import { home } from '../routes/home/index.js'
 import { obligationDetail } from '../routes/obligation-detail/index.js'
@@ -21,6 +23,8 @@ export const router = {
         about,
         authTest,
         authRoutes,
+        cases,
+        caseDetail,
         obligations,
         obligationDetail,
         pomImport,

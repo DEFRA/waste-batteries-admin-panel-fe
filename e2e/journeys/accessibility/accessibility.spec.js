@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
 import { signInAtStub, users } from '../../support/entra-stub.js'
+import { caseManagementStub } from '../../support/case-management-stub.js'
 import { obligationsStub } from '../../support/obligations-stub.js'
 
 /** Signs in at the stub, then waits for the callback's redirect to land on path. */
@@ -17,6 +18,9 @@ async function uploadFile(page, name) {
   await page.locator('input[type=file]').setInputFiles(fixture(name))
   await page.getByRole('button', { name: 'Upload', exact: true }).click()
 }
+
+const unassignedCasePath = `/cases/${caseManagementStub.unassignedCaseId}`
+const caseUnderReviewPath = `/cases/${caseManagementStub.caseUnderReviewByAdminId}`
 
 /** Each page, and how to reach it. */
 const pages = [
@@ -53,6 +57,56 @@ const pages = [
         users.admin,
         `/obligations/2025/${obligationsStub.schemeOrgId}`
       )
+  },
+  {
+    name: 'Cases (signed in)',
+    path: '/cases',
+    act: (page) => signInAs(page, users.admin, '/cases')
+  },
+  {
+    name: 'Cases with nothing selected to assign',
+    path: '/cases',
+    hasErrors: true,
+    act: async (page) => {
+      await signInAs(page, users.admin, '/cases')
+      await page.getByRole('button', { name: 'Assign to me' }).click()
+      await page.getByRole('alert').waitFor()
+    }
+  },
+  {
+    name: 'Cases with no submissions on the tab',
+    path: '/cases?tab=completed',
+    act: (page) => signInAs(page, users.admin, '/cases?tab=completed')
+  },
+  {
+    name: 'Case detail for an unassigned submission',
+    path: unassignedCasePath,
+    act: (page) => signInAs(page, users.admin, unassignedCasePath)
+  },
+  {
+    name: 'Case detail for a submission the user can decide',
+    path: caseUnderReviewPath,
+    act: (page) => signInAs(page, users.admin, caseUnderReviewPath)
+  },
+  {
+    name: 'Accept a submission with no answer',
+    path: `${caseUnderReviewPath}/accept`,
+    hasErrors: true,
+    act: async (page) => {
+      await signInAs(page, users.admin, `${caseUnderReviewPath}/accept`)
+      await page.getByRole('button', { name: 'Continue' }).click()
+      await page.getByRole('alert').waitFor()
+    }
+  },
+  {
+    name: 'Reject a submission with no reason',
+    path: `${caseUnderReviewPath}/reject`,
+    hasErrors: true,
+    act: async (page) => {
+      await signInAs(page, users.admin, `${caseUnderReviewPath}/reject`)
+      await page.getByRole('button', { name: 'Reject submission' }).click()
+      await page.getByRole('alert').waitFor()
+    }
   },
   {
     name: 'POM import (signed in)',

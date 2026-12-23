@@ -16,6 +16,11 @@ export function buildNavigation(request) {
       current: request?.path?.startsWith('/obligations') ?? false
     },
     {
+      text: 'Cases',
+      href: '/cases',
+      current: request?.path?.startsWith('/cases') ?? false
+    },
+    {
       text: 'Upload',
       href: '/upload',
       current: request?.path?.startsWith('/upload') ?? false

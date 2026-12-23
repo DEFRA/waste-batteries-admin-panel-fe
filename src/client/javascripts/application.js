@@ -9,6 +9,7 @@ import {
 } from 'govuk-frontend'
 
 import { reloadWhenChecked } from './reload-when-checked.js'
+import { selectAllRows } from './select-all-rows.js'
 
 createAll(Button)
 createAll(Checkboxes)
@@ -18,3 +19,4 @@ createAll(Radios)
 createAll(SkipLink)
 
 reloadWhenChecked()
+selectAllRows()

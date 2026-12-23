@@ -282,6 +282,34 @@ export const config = convict({
       env: 'OBLIGATIONS_API_URL'
     }
   },
+  caseManagementApi: {
+    url: {
+      doc: 'Base URL of waste-regulator-case-management, no trailing slash',
+      format: 'url',
+      default: 'http://localhost:8075',
+      env: 'CASE_MANAGEMENT_API_URL'
+    },
+    clientId: {
+      doc: 'Client id this service sends to the case management API in x-cdp-client-id. Must match the id the API key is registered for',
+      format: String,
+      default: 'frontend',
+      env: 'CASE_MANAGEMENT_CLIENT_ID'
+    },
+    apiKey: {
+      doc: 'API key sent to the case management API in x-cdp-auth-key. Set as a CDP secret; not needed against a local API running in Development',
+      format: String,
+      nullable: true,
+      default: null,
+      sensitive: true,
+      env: 'CASE_MANAGEMENT_API_KEY'
+    },
+    nation: {
+      doc: 'Nation whose cases are listed. The case management API only returns the cases of the nation it is sent',
+      format: ['ENGLAND', 'WALES', 'SCOTLAND', 'N_IRELAND'],
+      default: 'ENGLAND',
+      env: 'CASE_MANAGEMENT_NATION'
+    }
+  },
   cdpUploader: {
     url: {
       doc: 'Base URL of the CDP uploader, no trailing slash. The default is the one in compose.yml',

@@ -2,6 +2,7 @@
  * The app instances Playwright starts, and the environment each one runs with.
  */
 
+import { caseManagementStub } from './case-management-stub.js'
 import { entraStub } from './entra-stub.js'
 import { obligationsStub } from './obligations-stub.js'
 
@@ -26,6 +27,7 @@ function instance(port, env = {}) {
       ENTRA_DISCOVERY_URI: entraStub.discoveryUri,
       ENTRA_CLIENT_SECRET: 'local-client-secret',
       OBLIGATIONS_API_URL: obligationsStub.url,
+      CASE_MANAGEMENT_API_URL: caseManagementStub.url,
       ...env
     }
   }

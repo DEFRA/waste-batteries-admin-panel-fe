@@ -372,6 +372,42 @@ To see what the stub received, run `docker compose logs entra-stub`.
 The stub image is pinned in `compose.yml`. When updating it, run
 `npm run test:e2e` to check sign-in still works.
 
+### Listing cases locally
+
+`/cases` lists the `BatteriesPomSubmission` cases held by
+[waste-regulator-case-management](https://github.com/DEFRA/waste-regulator-case-management),
+in four tabs: unassigned, assigned to me, assigned to others and completed.
+On the unassigned tab you can select submissions and assign them to yourself;
+on the assigned to me tab you can select submissions and unassign them. A
+submission that someone else was assigned in the meantime is left with them.
+
+Each organisation name links to the submission's detail page at
+`/cases/{caseId}`. An unassigned submission can be assigned to you there, and
+one assigned to you can be unassigned. Once the case service has moved a
+submission assigned to you to "Under review", the page offers **Accept
+submission**, which asks you to confirm, and **Reject submission**, which
+asks for a reason. Only the person a submission is assigned to can decide it.
+
+Start the case management service first. From its repository:
+
+```bash
+docker compose up --build -d case-management-backend
+```
+
+It listens on <http://localhost:8075>, which is the default for
+`CASE_MANAGEMENT_API_URL`. Without it `/cases` returns a 502.
+
+| Variable                    | Default                 | Purpose                                                                           |
+| --------------------------- | ----------------------- | --------------------------------------------------------------------------------- |
+| `CASE_MANAGEMENT_API_URL`   | `http://localhost:8075` | Base URL of the case management service                                           |
+| `CASE_MANAGEMENT_CLIENT_ID` | `frontend`              | Sent as `x-cdp-client-id`                                                         |
+| `CASE_MANAGEMENT_API_KEY`   | none                    | Sent as `x-cdp-auth-key`. A CDP secret; a local service in Development needs none |
+| `CASE_MANAGEMENT_NATION`    | `ENGLAND`               | Sent as `x-cdp-user-nation`. The service only returns that nation's cases         |
+
+The signed-in user's Entra object id (`oid`) is sent as `x-cdp-user-id`, so
+"assigned to me" means cases assigned to that id. Their display name is
+recorded as the assignee name and on each case's timeline.
+
 ### Uploading files locally
 
 `/upload` sends files through the

@@ -26,6 +26,11 @@ describe('#buildNavigation', () => {
       },
       {
         current: false,
+        text: 'Cases',
+        href: '/cases'
+      },
+      {
+        current: false,
         text: 'Upload',
         href: '/upload'
       },
@@ -56,6 +61,11 @@ describe('#buildNavigation', () => {
       },
       {
         current: false,
+        text: 'Cases',
+        href: '/cases'
+      },
+      {
+        current: false,
         text: 'Upload',
         href: '/upload'
       },
@@ -65,6 +75,14 @@ describe('#buildNavigation', () => {
         href: '/auth-test'
       }
     ])
+  })
+
+  test('Should highlight Cases on the cases page', () => {
+    const casesItem = buildNavigation(mockRequest({ path: '/cases' })).find(
+      ({ text }) => text === 'Cases'
+    )
+
+    expect(casesItem.current).toBe(true)
   })
 
   test('Should highlight Obligations on an obligation page', () => {
