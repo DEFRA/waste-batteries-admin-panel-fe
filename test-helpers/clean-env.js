@@ -12,3 +12,4 @@ for (const key of Object.keys(process.env)) {
 
 // Required, with no default
 process.env.OBLIGATIONS_API_URL = 'http://localhost:8087'
+process.env.SUBMIT_API_URL = 'http://localhost:8086'

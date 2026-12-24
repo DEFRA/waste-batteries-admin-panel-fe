@@ -35,7 +35,7 @@ Core delivery platform Node.js Frontend Template
 
 ### Node.js
 
-This service uses Node.js 26.10.0. The version is pinned in [`.nvmrc`](./.nvmrc), and `package.json` requires Node.js 26 or newer. GitHub Actions reads `.nvmrc`, so pull request and publish workflows use the same version. The Docker image uses the DEFRA parent image `defradigital/node:3.2.3-node26.10.0`.
+This service uses Node.js 26.15.1. The version is pinned in [`.nvmrc`](./.nvmrc), and `package.json` requires Node.js 26 or newer. GitHub Actions reads `.nvmrc`, so pull request and publish workflows use the same version. The Docker image uses the DEFRA parent image `defradigital/node:3.2.13-node26.15.1`.
 
 Install Node.js with a version manager, then install the version in `.nvmrc`.
 
@@ -193,7 +193,7 @@ The code is in [src/server/plugins/auth.js](src/server/plugins/auth.js),
 | `ENTRA_CLIENT_SECRET` | App Registration client secret. A CDP secret, never in `cdp-app-config`. Required in production; the app will not start without it                       |
 | `ENTRA_DISCOVERY_URI` | `https://login.microsoftonline.com/<tenant-id>/v2.0/.well-known/openid-configuration`. Defaults to the [local Entra stub](#signing-in-locally-and-in-ci) |
 | `APP_BASE_URL`        | Public base URL; the callback is `<APP_BASE_URL>/auth/callback`                                                                                          |
-| `ENTRA_SCOPES`        | Scopes requested at sign-in. Defaults to `openid profile email offline_access api://<client-id>/Obligations.Read api://<client-id>/Submissions.Read`     |
+| `ENTRA_SCOPES`        | Scopes requested at sign-in. Defaults to `openid profile email offline_access api://<client-id>/Obligations.Read api://<client-id>/Submissions.Write`    |
 | `ENTRA_REQUIRED_ROLE` | App role needed on every route that does not opt out. Defaults to `admin`; must match the role value on the App Registration (case-sensitive)            |
 | `ENTRA_RESPONSE_MODE` | `form_post` in production (needs HTTPS), omitted locally                                                                                                 |
 
@@ -240,10 +240,10 @@ and `scp` of `Obligations.Read`, or a Defra ID token, on
 The submissions service accepts it when `scp`
 contains `Submissions.Read`, with the `admin` role, on `GET /pom-submissions`
 and `GET /pom-submissions/{id}`. `Submissions.Write` is the scope for
-`POST /pom-submissions/upsert-batch`.
-
-Sign-in does not request it until this
-website calls that route. An ID token is not sent and is refused.
+`POST /pom-submissions/upsert-batch`, which `/upload` calls to file the
+spreadsheet, so sign-in requests it. Sign-in does not request
+`Submissions.Read`: nothing here reads submissions yet. An ID token is not
+sent and is refused.
 In defradev, admin consent has been granted for `Obligations.Read`, `Submissions.Read` and
 `Submissions.Write`. A sign-in that requests a scope without consent is rejected by
 Entra.
@@ -386,7 +386,14 @@ receives an unscanned file:
    our bucket.
 3. **App:** `/upload/status/{ref}` polls `GET /status/{uploadId}`, showing
    "We're checking your file" until the scan is done, then reads the file from
-   S3, checks the spreadsheet and shows the result.
+   S3 and checks the spreadsheet.
+4. **App:** files a valid spreadsheet with the submit backend's
+   `POST /pom-submissions/upsert-batch`, up to 1,500 submissions a request
+   (CDP's 10 MiB request limit), and shows each row as created or amended. The
+   outcome is saved in the session, so a reload does not file again. Each
+   request saves all its rows or none; if one fails, earlier ones stay saved,
+   and uploading again amends them. Set `SUBMIT_API_URL` (locally
+   `http://localhost:8086`).
 
 Using our `ref`, not the `uploadId`, means users can only open their own
 uploads. It works for the session, at most 4 hours (`SESSION_COOKIE_TTL`), even

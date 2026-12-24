@@ -51,7 +51,7 @@ full model is in the docs repo:
 
 ## Errors
 
-All-or-nothing: `{ ok: true, submissions }`, or `{ ok: false, errors }` with
+All-or-nothing: `{ ok: true, submissions, rows }` (`rows[i]` is the spreadsheet row of `submissions[i]`), or `{ ok: false, errors }` with
 no submissions. Every error on every row is returned, not just the first.
 
 **File errors** stop the parse before any row is checked.
@@ -172,6 +172,6 @@ type RowError =
 
 // All-or-nothing: any error means no submissions
 type ParseResult =
-  | { ok: true; submissions: PomRequest[] }
+  | { ok: true; submissions: PomRequest[]; rows: number[] }
   | { ok: false; errors: Array<FileError | RowError> }
 ```

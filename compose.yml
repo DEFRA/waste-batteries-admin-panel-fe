@@ -129,6 +129,7 @@ services:
       REDIS_TLS: false
       ENTRA_CLIENT_SECRET: local-client-secret
       OBLIGATIONS_API_URL: http://host.docker.internal:8087
+      SUBMIT_API_URL: http://host.docker.internal:8086
     networks:
       - cdp-tenant
 

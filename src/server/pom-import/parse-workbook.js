@@ -48,7 +48,7 @@ import { readFirstSheet } from './read-xlsx.js'
  *   | { code: 'INVALID_YEAR', row: number, value: string, message: string }
  *   | { code: 'INVALID_QUARTER', row: number, value: string, message: string }} RowError
  *
- * @typedef {{ ok: true, submissions: PomRequest[] }
+ * @typedef {{ ok: true, submissions: PomRequest[], rows: number[] }
  *   | { ok: false, errors: Array<FileError | RowError> }} ParseResult
  */
 
@@ -290,6 +290,7 @@ export async function parseWorkbook(buffer) {
 
   const errors = []
   const submissions = []
+  const submissionRows = [] // The spreadsheet row of each submission
   const firstRowByKey = new Map()
 
   for (const [rowNumber, cells] of rows) {
@@ -310,6 +311,7 @@ export async function parseWorkbook(buffer) {
     )
 
     submissions.push(result.submission)
+    submissionRows.push(rowNumber)
   }
 
   if (errors.length) {
@@ -327,5 +329,5 @@ export async function parseWorkbook(buffer) {
       ]
     }
   }
-  return { ok: true, submissions }
+  return { ok: true, submissions, rows: submissionRows }
 }

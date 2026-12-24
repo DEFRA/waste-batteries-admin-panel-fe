@@ -17,7 +17,8 @@ const auth = {
     sessionId: 'sid',
     displayName: 'Test Admin',
     email: 'test@example.com',
-    scope: ['admin']
+    scope: ['admin'],
+    accessToken: 'access-token'
   }
 }
 const badGateway = 502
@@ -61,18 +62,45 @@ describe('#upload', () => {
 
   const initiateRequest = () => JSON.parse(fetchMock.mock.calls[0][1].body)
 
-  /** Opens the form, then the page the uploader redirects to */
-  async function statusPage(status) {
-    const form = await get('/upload')
-    const cookie = form.headers['set-cookie']
-      .map((value) => value.split(';')[0])
+  const cookieFrom = (response) =>
+    response.headers['set-cookie']
+      ?.map((value) => value.split(';')[0])
       .join('; ')
+
+  /** The submit backend's answer: every posted submission created */
+  const created = (body) =>
+    Response.json(
+      JSON.parse(body).map((_, requestIndex) => ({
+        requestIndex,
+        id: `id-${requestIndex}`,
+        action: 'Created'
+      }))
+    )
+
+  const upsertCalls = () =>
+    fetchMock.mock.calls.filter(([url]) => String(url).includes('upsert-batch'))
+
+  /**
+   * Opens the form, then the page the uploader redirects to. upsert answers
+   * the submit backend.
+   */
+  async function statusPage(status, upsert = created) {
+    const form = await get('/upload')
+    const cookie = cookieFrom(form)
     const { pathname } = new URL(initiateRequest().redirect)
 
-    fetchMock.mockImplementation(async (url) =>
-      Response.json(String(url).includes('/status/') ? status : initiated)
-    )
-    return get(pathname, { cookie })
+    fetchMock.mockImplementation(async (url, options) => {
+      if (String(url).includes('upsert-batch')) {
+        return upsert(options.body)
+      }
+      return Response.json(
+        String(url).includes('/status/') ? status : initiated
+      )
+    })
+    const response = await get(pathname, { cookie })
+    response.reload = () =>
+      get(pathname, { cookie: cookieFrom(response) ?? cookie })
+    return response
   }
 
   test('Should send a signed-out user to sign in', async () => {
@@ -123,7 +151,68 @@ describe('#upload', () => {
     expect(getUploadedFile).toHaveBeenCalledWith('upload-1/file-1')
     expect(result).toContain('File uploaded')
     expect(result).toContain('workbook.xlsx')
-    expect(result).toContain('7 submissions')
+  })
+
+  test('Should file a clean spreadsheet and show what happened to each row', async () => {
+    getUploadedFile.mockResolvedValue(fixture('handmade-valid.xlsx'))
+
+    const { result } = await statusPage({
+      uploadStatus: 'ready',
+      form: { file: complete }
+    })
+
+    const [[, options]] = upsertCalls()
+    expect(options.headers.authorization).toBe('Bearer access-token')
+    expect(JSON.parse(options.body)).toHaveLength(7)
+    expect(result).toContain('7 submissions created and 0 amended')
+    expect(result).toContain('Harbour Cells Ltd')
+    expect(result).toContain(
+      'href="/obligations/2025/000000000000000000000001"'
+    )
+  })
+
+  test('Should not file again when the page is reloaded', async () => {
+    getUploadedFile.mockResolvedValue(fixture('handmade-valid.xlsx'))
+    const page = await statusPage({
+      uploadStatus: 'ready',
+      form: { file: complete }
+    })
+
+    const { result } = await page.reload()
+
+    expect(upsertCalls()).toHaveLength(1)
+    expect(result).toContain('7 submissions created and 0 amended')
+  })
+
+  test('Should show the row the submit backend refused', async () => {
+    getUploadedFile.mockResolvedValue(fixture('handmade-valid.xlsx'))
+
+    const { result } = await statusPage(
+      { uploadStatus: 'ready', form: { file: complete } },
+      async () =>
+        Response.json(
+          { errors: { '[0].MemberName': ['Required'] } },
+          { status: 400 }
+        )
+    )
+
+    expect(result).toContain('Row 4: Required')
+    expect(result).not.toContain('File uploaded')
+  })
+
+  test('Should say nothing was saved when the submit backend is down', async () => {
+    getUploadedFile.mockResolvedValue(fixture('handmade-valid.xlsx'))
+
+    const { result } = await statusPage(
+      { uploadStatus: 'ready', form: { file: complete } },
+      async () => {
+        throw new TypeError('fetch failed')
+      }
+    )
+
+    expect(result).toContain(
+      'The submissions service could not be reached. Nothing was saved. Upload the file again'
+    )
   })
 
   test('Should list every error for a spreadsheet with bad rows', async () => {
