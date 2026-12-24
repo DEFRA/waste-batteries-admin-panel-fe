@@ -1,0 +1,89 @@
+{% extends 'layouts/page.njk' %}
+
+{% from "govuk/components/back-link/macro.njk" import govukBackLink %}
+
+{% block content %}
+  {{ govukBackLink({ text: "Back to resubmissions", href: backHref }) }}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <span class="govuk-caption-l">{{ caption }}</span>
+      <h1 class="govuk-heading-xl">{{ heading }}</h1>
+
+      <p class="govuk-body">
+        {{ "Submitted" if isFirstVersion else "Resubmitted" }} on {{ submittedAt | formatDate("d MMMM yyyy 'at' h:mmaaa") }}. Version {{ version }} of {{ versionCount }}.
+      </p>
+
+      {% if currentFiguresHref %}
+        <div class="govuk-inset-text">
+          These figures were replaced by a later resubmission.
+          <a class="govuk-link govuk-link--no-visited-state" href="{{ currentFiguresHref }}">View this member's current figures</a>
+        </div>
+      {% endif %}
+
+      <table class="govuk-table">
+        <caption class="govuk-table__caption govuk-table__caption--s">
+          {% if replacedColumn %}Version {{ version }} compared with the version it replaced, in tonnes{% else %}Version {{ version }}, in tonnes{% endif %}
+        </caption>
+        <thead class="govuk-table__head">
+          <tr class="govuk-table__row">
+            <th class="govuk-table__header" scope="col">Chemistry type</th>
+            <th class="govuk-table__header govuk-table__header--numeric" scope="col">{{ shownColumn }}</th>
+            {% if replacedColumn %}
+              <th class="govuk-table__header govuk-table__header--numeric" scope="col">{{ replacedColumn }}</th>
+              <th class="govuk-table__header govuk-table__header--numeric" scope="col">Change</th>
+            {% endif %}
+          </tr>
+        </thead>
+        <tbody class="govuk-table__body">
+          {% for row in rows %}
+            <tr class="govuk-table__row">
+              <td class="govuk-table__cell">{{ row.chemistry }}</td>
+              <td class="govuk-table__cell govuk-table__cell--numeric">{{ row.current }}</td>
+              {% if replacedColumn %}
+                <td class="govuk-table__cell govuk-table__cell--numeric">{{ row.earlier }}</td>
+                <td class="govuk-table__cell govuk-table__cell--numeric">{{ row.change }}</td>
+              {% endif %}
+            </tr>
+          {% endfor %}
+          <tr class="govuk-table__row">
+            <th class="govuk-table__header" scope="row">Total</th>
+            <td class="govuk-table__cell govuk-table__cell--numeric govuk-!-font-weight-bold">{{ total.current }}</td>
+            {% if replacedColumn %}
+              <td class="govuk-table__cell govuk-table__cell--numeric govuk-!-font-weight-bold">{{ total.earlier }}</td>
+              <td class="govuk-table__cell govuk-table__cell--numeric govuk-!-font-weight-bold">{{ total.change }}</td>
+            {% endif %}
+          </tr>
+        </tbody>
+      </table>
+
+      <table class="govuk-table">
+        <caption class="govuk-table__caption govuk-table__caption--s">All versions for this member</caption>
+        <thead class="govuk-table__head">
+          <tr class="govuk-table__row">
+            <th class="govuk-table__header" scope="col">Version</th>
+            <th class="govuk-table__header" scope="col">Submitted</th>
+            <th class="govuk-table__header govuk-table__header--numeric" scope="col">Total tonnage</th>
+            <th class="govuk-table__header govuk-table__header--numeric" scope="col">Action</th>
+          </tr>
+        </thead>
+        <tbody class="govuk-table__body">
+          {% for memberVersion in versions %}
+            <tr class="govuk-table__row">
+              <td class="govuk-table__cell">{{ memberVersion.text }}{% if memberVersion.isCurrent %} <strong class="govuk-tag govuk-tag--green">Current</strong>{% endif %}</td>
+              <td class="govuk-table__cell">{{ memberVersion.submittedAt | formatDate("d MMM yyyy 'at' h:mmaaa") }}</td>
+              <td class="govuk-table__cell govuk-table__cell--numeric">{{ memberVersion.total }}</td>
+              <td class="govuk-table__cell govuk-table__cell--numeric">
+                {% if memberVersion.isShown %}
+                  Shown above
+                {% else %}
+                  <a class="govuk-link govuk-link--no-visited-state" href="{{ memberVersion.href }}">View figures<span class="govuk-visually-hidden"> for {{ memberVersion.text }}</span></a>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

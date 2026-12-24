@@ -7,6 +7,12 @@ import {
   rejectCaseFormController,
   unassignCaseController
 } from './controller.js'
+import {
+  caseMemberFiguresController,
+  caseMemberVersionController,
+  caseMembersController,
+  caseResubmissionsController
+} from './submission-controller.js'
 
 export const caseDetail = {
   plugin: {
@@ -14,6 +20,26 @@ export const caseDetail = {
     register(server) {
       server.route([
         { method: 'GET', path: '/cases/{caseId}', ...caseDetailController },
+        {
+          method: 'GET',
+          path: '/cases/{caseId}/members',
+          ...caseMembersController
+        },
+        {
+          method: 'GET',
+          path: '/cases/{caseId}/members/{memberOrgId}',
+          ...caseMemberFiguresController
+        },
+        {
+          method: 'GET',
+          path: '/cases/{caseId}/members/{memberOrgId}/versions/{version}',
+          ...caseMemberVersionController
+        },
+        {
+          method: 'GET',
+          path: '/cases/{caseId}/resubmissions',
+          ...caseResubmissionsController
+        },
         {
           method: 'POST',
           path: '/cases/{caseId}/assign-to-me',

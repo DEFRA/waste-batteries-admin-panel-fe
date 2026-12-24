@@ -1,0 +1,78 @@
+{% extends 'layouts/page.njk' %}
+
+{% from "govuk/components/back-link/macro.njk" import govukBackLink %}
+{% from "govuk/components/pagination/macro.njk" import govukPagination %}
+
+{% macro sortableHeader(column, classes) %}
+  <th class="govuk-table__header {{ classes }}" scope="col" aria-sort="{{ column.ariaSort }}">
+    <a class="govuk-link govuk-link--no-visited-state" href="{{ column.href }}">{{ column.text }}</a>
+  </th>
+{% endmacro %}
+
+{% block content %}
+  {{ govukBackLink({ text: "Back to POM submissions", href: backHref }) }}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-full">
+      {% include "partials/submission-header.njk" %}
+
+      <h2 class="govuk-heading-m">Members</h2>
+
+      <form method="get" action="{{ searchAction }}" novalidate>
+        <input type="hidden" name="sort" value="{{ sort }}">
+        <input type="hidden" name="dir" value="{{ dir }}">
+        <div class="app-figures-filter">
+          <div class="govuk-form-group">
+            <label class="govuk-label govuk-label--s" for="search">Member name or BPRN</label>
+            <input class="govuk-input govuk-input--width-20" id="search" name="search" type="search" value="{{ search }}" maxlength="100">
+          </div>
+          <button type="submit" class="govuk-button" data-module="govuk-button">Search</button>
+          <a href="{{ resetHref }}" role="button" draggable="false" class="govuk-button govuk-button--secondary" data-module="govuk-button">Reset</a>
+        </div>
+      </form>
+
+      {% if matchCount %}
+        <p class="govuk-body">Showing {{ firstShown }} to {{ lastShown }} of {{ matchCount }} {{ "member" if matchCount == 1 else "members" }}.</p>
+
+        <div class="app-scrollable-pane" role="region" aria-label="Members in this submission" tabindex="0">
+          <table class="govuk-table">
+            <caption class="govuk-table__caption govuk-visually-hidden">Members in this submission</caption>
+            <thead class="govuk-table__head">
+              <tr class="govuk-table__row">
+                {{ sortableHeader(columns.member, "govuk-!-width-one-third") }}
+                {{ sortableHeader(columns.bprn) }}
+                {{ sortableHeader(columns.tonnage, "govuk-table__header--numeric") }}
+                <th class="govuk-table__header govuk-table__header--numeric" scope="col">Action</th>
+              </tr>
+            </thead>
+            <tbody class="govuk-table__body">
+              {% for row in rows %}
+                <tr class="govuk-table__row">
+                  <td class="govuk-table__cell">{{ row.name }}</td>
+                  <td class="govuk-table__cell">{{ row.bprn }}</td>
+                  <td class="govuk-table__cell govuk-table__cell--numeric">{{ row.total }}</td>
+                  <td class="govuk-table__cell govuk-table__cell--numeric">
+                    <a class="govuk-link govuk-link--no-visited-state" href="{{ row.figuresHref }}">View figures<span class="govuk-visually-hidden"> for {{ row.name }}</span></a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        {% if pagination %}
+          {{ govukPagination({
+            landmarkLabel: "Members pages",
+            items: pagination.items,
+            previous: pagination.previous,
+            next: pagination.next
+          }) }}
+        {% endif %}
+      {% elif search %}
+        <p class="govuk-body">No members match "{{ search }}".</p>
+      {% else %}
+        <p class="govuk-body">There are no members in this submission.</p>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

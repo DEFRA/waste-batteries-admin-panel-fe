@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test'
 
 import { signInAtStub, users } from '../../support/entra-stub.js'
 import { caseManagementStub } from '../../support/case-management-stub.js'
+import { submitStub } from '../../support/submit-stub.js'
 import { obligationsStub } from '../../support/obligations-stub.js'
 
 /** Signs in at the stub, then waits for the callback's redirect to land on path. */
@@ -20,6 +21,8 @@ async function uploadFile(page, name) {
 }
 
 const unassignedCasePath = `/cases/${caseManagementStub.unassignedCaseId}`
+const memberFiguresPath = `${unassignedCasePath}/members/${submitStub.memberOrgId}`
+const memberVersionPath = `${unassignedCasePath}/members/${submitStub.resubmittedMemberOrgId}/versions/${submitStub.resubmittedVersion}`
 const caseUnderReviewPath = `/cases/${caseManagementStub.caseUnderReviewByAdminId}`
 
 /** Each page, and how to reach it. */
@@ -82,6 +85,33 @@ const pages = [
     name: 'Case detail for an unassigned submission',
     path: unassignedCasePath,
     act: (page) => signInAs(page, users.admin, unassignedCasePath)
+  },
+  {
+    name: 'Members of a submission',
+    path: `${unassignedCasePath}/members`,
+    act: (page) => signInAs(page, users.admin, `${unassignedCasePath}/members`)
+  },
+  {
+    name: 'Members of a submission with no search matches',
+    path: `${unassignedCasePath}/members?search=zebra`,
+    act: (page) =>
+      signInAs(page, users.admin, `${unassignedCasePath}/members?search=zebra`)
+  },
+  {
+    name: 'Figures for a member of a submission',
+    path: memberFiguresPath,
+    act: (page) => signInAs(page, users.admin, memberFiguresPath)
+  },
+  {
+    name: 'Figures in a resubmission',
+    path: memberVersionPath,
+    act: (page) => signInAs(page, users.admin, memberVersionPath)
+  },
+  {
+    name: 'Resubmissions of a submission',
+    path: `${unassignedCasePath}/resubmissions`,
+    act: (page) =>
+      signInAs(page, users.admin, `${unassignedCasePath}/resubmissions`)
   },
   {
     name: 'Case detail for a submission the user can decide',

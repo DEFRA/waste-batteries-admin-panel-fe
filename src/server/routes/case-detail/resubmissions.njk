@@ -1,0 +1,50 @@
+{% extends 'layouts/page.njk' %}
+
+{% from "govuk/components/back-link/macro.njk" import govukBackLink %}
+
+{% block content %}
+  {{ govukBackLink({ text: "Back to POM submissions", href: backHref }) }}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-full">
+      {% include "partials/submission-header.njk" %}
+
+      <h2 class="govuk-heading-m">Resubmissions</h2>
+
+      {% if rows.length %}
+        <p class="govuk-body">{{ countText }}</p>
+
+        <table class="govuk-table">
+          <caption class="govuk-table__caption govuk-table__caption--s">Each resubmission and its figures, in tonnes</caption>
+          <thead class="govuk-table__head">
+            <tr class="govuk-table__row">
+              <th class="govuk-table__header" scope="col">Member</th>
+              <th class="govuk-table__header" scope="col">BPRN</th>
+              <th class="govuk-table__header" scope="col">Resubmitted</th>
+              <th class="govuk-table__header govuk-table__header--numeric" scope="col">Total tonnage</th>
+              <th class="govuk-table__header govuk-table__header--numeric" scope="col">Change</th>
+              <th class="govuk-table__header govuk-table__header--numeric" scope="col">Action</th>
+            </tr>
+          </thead>
+          <tbody class="govuk-table__body">
+            {% for row in rows %}
+              {% set resubmittedOn = row.resubmittedAt | formatDate("d MMM yyyy 'at' h:mmaaa") %}
+              <tr class="govuk-table__row">
+                <td class="govuk-table__cell">{{ row.name }}</td>
+                <td class="govuk-table__cell">{{ row.bprn }}</td>
+                <td class="govuk-table__cell">{{ resubmittedOn }}</td>
+                <td class="govuk-table__cell govuk-table__cell--numeric">{{ row.total }}</td>
+                <td class="govuk-table__cell govuk-table__cell--numeric">{{ row.change }}</td>
+                <td class="govuk-table__cell govuk-table__cell--numeric">
+                  <a class="govuk-link govuk-link--no-visited-state" href="{{ row.figuresHref }}">View figures<span class="govuk-visually-hidden"> for {{ row.name }}, {{ resubmittedOn }}</span></a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="govuk-body">No members have resubmitted their figures for this quarter.</p>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

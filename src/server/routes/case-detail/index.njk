@@ -28,14 +28,32 @@
         }) }}
       {% endif %}
 
-      <span class="govuk-caption-l">POM submission</span>
-      <h1 class="govuk-heading-xl">{{ heading }}</h1>
+      {% include "partials/submission-header.njk" %}
+
+      <h2 class="govuk-heading-m">Submission details</h2>
+
+      {% if submission.problem %}
+        <p class="govuk-body" data-testid="submission-problem">{{ submission.problem }}</p>
+      {% endif %}
 
       <dl class="govuk-summary-list">
-        {% call summaryRow("Submission status") %}
+        {% call summaryRow("Status") %}
           <strong class="govuk-tag {{ status.tagClass }}">{{ status.text }}</strong>
         {% endcall %}
-        {% call summaryRow("Submitted on") %}{{ submittedAt | formatDate('d MMMM yyyy') }}{% endcall %}
+        {% if submission.problem %}
+          {% call summaryRow("Submitted on") %}{{ submittedAt | formatDate('d MMMM yyyy') }}{% endcall %}
+        {% else %}
+          {% call summaryRow("Submission type") %}{{ submission.submissionType }}{% endcall %}
+          {% call summaryRow("First submitted") %}{{ submission.firstSubmittedAt | formatDate('d MMMM yyyy') }}{% endcall %}
+          {% call summaryRow("Last submitted") %}
+            {{ submission.lastSubmittedAt | formatDate('d MMMM yyyy') }}
+            {% if submission.resubmissionsHref %}
+              <br><a class="govuk-link govuk-link--no-visited-state" href="{{ submission.resubmissionsHref }}">View resubmissions</a>
+            {% endif %}
+          {% endcall %}
+          {% call summaryRow("Members") %}{{ submission.memberCount }}{% endcall %}
+          {% call summaryRow("Placed on the market") %}{{ submission.placedOnMarket }}{% endcall %}
+        {% endif %}
         {% if assignedTo %}
           {% call summaryRow("Assigned to") %}{{ assignedTo }}{% endcall %}
         {% endif %}

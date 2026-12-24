@@ -1,0 +1,44 @@
+@use 'govuk-frontend' as *;
+
+.app-sub-navigation {
+  margin-bottom: govuk-spacing(6);
+  border-bottom: 1px solid $govuk-border-colour;
+
+  &__list {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    gap: 0 govuk-spacing(4);
+  }
+
+  &__item {
+    @include govuk-font($size: 19);
+    padding: govuk-spacing(2) 0;
+    border-bottom: 4px solid transparent;
+
+    &--current {
+      border-bottom-color: $govuk-link-colour;
+      font-weight: $govuk-font-weight-bold;
+    }
+  }
+
+  &__link {
+    @include govuk-link-common;
+    @include govuk-link-style-no-visited-state;
+    @include govuk-link-style-no-underline;
+  }
+}
+
+.app-figures-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: govuk-spacing(3);
+
+  .govuk-form-group,
+  .govuk-button {
+    margin-bottom: govuk-spacing(4);
+  }
+}

@@ -1,20 +1,27 @@
 import Boom from '@hapi/boom'
 
 import { callerOf } from '#/server/cases/caller.js'
-import {
-  organisationIdOf,
-  organisationNameOf,
-  statusOf
-} from '#/server/cases/case-display.js'
+import { organisationIdOf, statusOf } from '#/server/cases/case-display.js'
 import {
   assignCasesToCaller,
   unassignCases
 } from '#/server/cases/change-assignment.js'
 import { caseDecisions, decideCase } from '#/server/cases/decide-case.js'
-import { casePath, getCase } from '#/server/cases/get-case.js'
+import {
+  schemeNameOf,
+  submissionKeyOf
+} from '#/server/cases/case-submission.js'
+import { casePath } from '#/server/cases/get-case.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
+import { summaryOf } from '#/server/pom-submissions/submission-summary.js'
+import { formatTonnes } from '#/server/pom-submissions/tonnes.js'
+import { loadCase } from './load-case.js'
+import {
+  loadSubmissions,
+  resubmissionsPath,
+  submissionHeaderOf
+} from './submission.js'
 
-const caseIdPattern = /^[0-9A-Za-z]{1,128}$/
 const outcomeFlashKey = 'caseDetailOutcome'
 const casesListHref = '/cases'
 const confirmAcceptFieldId = 'confirmAccept'
@@ -66,25 +73,6 @@ const assignmentChanges = {
   }
 }
 
-async function loadCase(request) {
-  const { caseId } = request.params
-  if (!caseIdPattern.test(caseId)) {
-    throw Boom.notFound()
-  }
-
-  let caseItem
-  try {
-    caseItem = await getCase({ ...callerOf(request), caseId })
-  } catch (error) {
-    request.logger.warn({ statusCode: error.statusCode }, 'Case lookup failed')
-    throw Boom.badGateway(error.message)
-  }
-  if (!caseItem) {
-    throw Boom.notFound()
-  }
-  return caseItem
-}
-
 function permissionsOf(caseItem, userId) {
   const isAssignedToCaller = caseItem.assignedToId === userId
   const offeredActionIds = new Set(
@@ -114,14 +102,59 @@ function decisionHintOf(caseItem, permissions) {
   return null
 }
 
-function detailViewModel(caseItem, userId, outcome = {}) {
-  const organisationName = organisationNameOf(caseItem)
+const submissionProblems = {
+  notLinked: 'Submission details are not available for this case.',
+  notFound: 'No submission was found for this scheme and quarter.',
+  unavailable:
+    'Submission details could not be loaded. You can still manage this case.'
+}
+
+async function submissionDetailsOf(request, caseItem) {
+  const submissionKey = submissionKeyOf(caseItem)
+  if (!submissionKey) {
+    return { problem: submissionProblems.notLinked }
+  }
+
+  let submissions
+  try {
+    submissions = await loadSubmissions(request, submissionKey, {
+      includeSuperseded: true
+    })
+  } catch (error) {
+    request.logger.warn(
+      { statusCode: error.statusCode },
+      'Submission lookup failed'
+    )
+    return { problem: submissionProblems.unavailable }
+  }
+  if (submissions.length === 0) {
+    return { problem: submissionProblems.notFound }
+  }
+
+  const summary = summaryOf(submissions, caseItem.submittedAt)
+  return {
+    submissionType: summary.isResubmission
+      ? 'Resubmission'
+      : 'First submission',
+    firstSubmittedAt: summary.firstSubmittedAt,
+    lastSubmittedAt: summary.lastSubmittedAt,
+    resubmissionsHref: summary.isResubmission
+      ? resubmissionsPath(caseItem.id)
+      : null,
+    memberCount: summary.memberCount,
+    placedOnMarket: `${formatTonnes(summary.total)} tonnes`
+  }
+}
+
+function detailViewModel(caseItem, userId, submission, outcome = {}) {
+  const submissionHeader = submissionHeaderOf(caseItem, 'details')
   const permissions = permissionsOf(caseItem, userId)
   const href = casePath(caseItem.id)
 
   return {
-    pageTitle: `${organisationName} POM submission`,
-    heading: organisationName,
+    pageTitle: `${submissionHeader.schemeName} ${submissionHeader.heading}`,
+    submissionHeader,
+    submission,
     backHref: casesListHref,
     successMessage: outcome.success,
     problemMessage: outcome.problem,
@@ -157,14 +190,14 @@ function decisionFormViewModel(caseItem, { heading, errorText, fieldId }) {
 
 const acceptFormViewModel = (caseItem, errorText) =>
   decisionFormViewModel(caseItem, {
-    heading: `Are you sure you want to accept this submission for ${organisationNameOf(caseItem)}?`,
+    heading: `Are you sure you want to accept this submission for ${schemeNameOf(caseItem)}?`,
     errorText,
     fieldId: confirmAcceptFieldId
   })
 
 const rejectFormViewModel = (caseItem, errorText, reason = '') => ({
   ...decisionFormViewModel(caseItem, {
-    heading: `Why are you rejecting the submission for ${organisationNameOf(caseItem)}?`,
+    heading: `Why are you rejecting the submission for ${schemeNameOf(caseItem)}?`,
     errorText,
     fieldId: reasonFieldId
   }),
@@ -177,9 +210,15 @@ export const caseDetailController = {
   async handler(request, h) {
     const caseItem = await loadCase(request)
     const outcome = request.yar.flash(outcomeFlashKey).at(0)
+    const submission = await submissionDetailsOf(request, caseItem)
     return h.view(
       'case-detail/index',
-      detailViewModel(caseItem, request.auth.credentials.id, outcome)
+      detailViewModel(
+        caseItem,
+        request.auth.credentials.id,
+        submission,
+        outcome
+      )
     )
   }
 }

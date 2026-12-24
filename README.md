@@ -388,6 +388,29 @@ submission assigned to you to "Under review", the page offers **Accept
 submission**, which asks you to confirm, and **Reject submission**, which
 asks for a reason. Only the person a submission is assigned to can decide it.
 
+The detail page also shows what the scheme submitted for the case's year and
+quarter, read from the submit backend's `GET /pom-submissions` with your
+sign-in token:
+
+| Page                                                       | Shows                                                                                                                        |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `/cases/{caseId}`                                          | Submission type, first and last submitted dates, member count and total tonnes placed on the market                          |
+| `/cases/{caseId}/members`                                  | Each member's BPRN and total tonnage, with search, sorting and 30 members a page                                             |
+| `/cases/{caseId}/members/{memberOrgId}`                    | A member's figures by chemistry, compared with another quarter (by default the one before the case's)                        |
+| `/cases/{caseId}/resubmissions`                            | Every resubmission, newest first, with its total tonnage and the change from the version it replaced                         |
+| `/cases/{caseId}/members/{memberOrgId}/versions/{version}` | The figures in one version of a member's submission against the version it replaced, and a list of all the member's versions |
+
+The pages show the figures that are current when you open them, not the
+figures as they were when the case was raised. The resubmission pages read
+the superseded versions as well, with `returnCurrentOnly=false`. If the submit backend cannot
+be reached, the detail page still shows the case and its actions with a
+warning; the other three pages return a 502. A case with no year and quarter
+shows only the case, and its other pages return a 404.
+
+The token needs the `Submissions.Read` scope, which is in the default
+`ENTRA_SCOPES`. If your `.env` sets `ENTRA_SCOPES`, add
+`api://<client-id>/Submissions.Read` to it and sign in again.
+
 Start the case management service first. From its repository:
 
 ```bash
@@ -400,6 +423,7 @@ It listens on <http://localhost:8075>, which is the default for
 | Variable                    | Default                 | Purpose                                                                           |
 | --------------------------- | ----------------------- | --------------------------------------------------------------------------------- |
 | `CASE_MANAGEMENT_API_URL`   | `http://localhost:8075` | Base URL of the case management service                                           |
+| `SUBMIT_API_URL`            | `http://localhost:8086` | Base URL of the submit backend, for the submission shown on a case                |
 | `CASE_MANAGEMENT_CLIENT_ID` | `frontend`              | Sent as `x-cdp-client-id`                                                         |
 | `CASE_MANAGEMENT_API_KEY`   | none                    | Sent as `x-cdp-auth-key`. A CDP secret; a local service in Development needs none |
 | `CASE_MANAGEMENT_NATION`    | `ENGLAND`               | Sent as `x-cdp-user-nation`. The service only returns that nation's cases         |

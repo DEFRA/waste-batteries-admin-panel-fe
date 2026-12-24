@@ -1,0 +1,14 @@
+<span class="govuk-caption-l">{{ submissionHeader.schemeName }}</span>
+<h1 class="govuk-heading-xl">{{ submissionHeader.heading }}</h1>
+
+{% if submissionHeader.tabs.length %}
+  <nav class="app-sub-navigation" aria-label="Submission sections">
+    <ul class="app-sub-navigation__list">
+      {% for tab in submissionHeader.tabs %}
+        <li class="app-sub-navigation__item{% if tab.current %} app-sub-navigation__item--current{% endif %}">
+          <a class="app-sub-navigation__link" href="{{ tab.href }}"{% if tab.current %} aria-current="page"{% endif %}>{{ tab.text }}</a>
+        </li>
+      {% endfor %}
+    </ul>
+  </nav>
+{% endif %}

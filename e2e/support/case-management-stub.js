@@ -1,7 +1,8 @@
 /**
  * Fake waste-regulator-case-management for the e2e suite: two unassigned
- * BatteriesPomSubmission cases, no cases under any other filter, and one
- * case under review that is assigned to the e2e admin.
+ * BatteriesPomSubmission cases, the first of them for a scheme and quarter,
+ * no cases under any other filter, and one case under review that is assigned
+ * to the e2e admin.
  * Run by Playwright (playwright.config.js): `node e2e/support/case-management-stub.js`
  */
 import { createServer } from 'node:http'
@@ -27,12 +28,15 @@ const unassignedCases = [
     availableActions: [],
     assignedToId: null,
     assignedToName: null,
+    orgId: 'e2e-scheme-1',
     displayData: {
       organisationName: {
         value: caseManagementStub.unassignedOrganisationName,
         type: 'string'
       },
-      organisationReference: { value: 'BCS-0001', type: 'string' }
+      organisationReference: { value: 'BCS-0001', type: 'string' },
+      relevantYear: { value: '2026', type: 'number' },
+      compliancePeriodQuarter: { value: 'Quarter 3', type: 'string' }
     }
   },
   {

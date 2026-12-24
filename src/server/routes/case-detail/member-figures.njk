@@ -1,0 +1,68 @@
+{% extends 'layouts/page.njk' %}
+
+{% from "govuk/components/back-link/macro.njk" import govukBackLink %}
+
+{% macro periodSelect(id, label, items) %}
+  <div class="govuk-form-group">
+    <label class="govuk-label govuk-label--s" for="{{ id }}">{{ label | safe }}</label>
+    <select class="govuk-select" id="{{ id }}" name="{{ id }}">
+      {% for item in items %}
+        <option value="{{ item.value }}"{% if item.selected %} selected{% endif %}>{{ item.text }}</option>
+      {% endfor %}
+    </select>
+  </div>
+{% endmacro %}
+
+{% block content %}
+  {{ govukBackLink({ text: "Back", href: backHref }) }}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <span class="govuk-caption-l">{{ caption }}</span>
+      <h1 class="govuk-heading-xl">{{ heading }}</h1>
+
+      <p class="govuk-body">Check this member's figures, and compare them with an earlier quarter.</p>
+
+      <form method="get" action="{{ formAction }}" novalidate>
+        {% if from %}
+          <input type="hidden" name="from" value="{{ from }}">
+        {% endif %}
+        <div class="app-figures-filter">
+          {{ periodSelect("quarter", "Quarter", quarterItems) }}
+          {{ periodSelect("year", "Year", yearItems) }}
+          {{ periodSelect("compareQuarter", "Compared with", compareQuarterItems) }}
+          {{ periodSelect("compareYear", 'Year<span class="govuk-visually-hidden"> to compare with</span>', compareYearItems) }}
+          <button type="submit" class="govuk-button govuk-button--secondary" data-module="govuk-button">Show</button>
+        </div>
+      </form>
+
+      <table class="govuk-table">
+        <caption class="govuk-table__caption govuk-table__caption--s">{{ tableCaption }}</caption>
+        <thead class="govuk-table__head">
+          <tr class="govuk-table__row">
+            <th class="govuk-table__header" scope="col">Chemistry type</th>
+            <th class="govuk-table__header govuk-table__header--numeric" scope="col">{{ shownColumn }}</th>
+            <th class="govuk-table__header govuk-table__header--numeric" scope="col">{{ comparedColumn }}</th>
+            <th class="govuk-table__header govuk-table__header--numeric" scope="col">Change</th>
+          </tr>
+        </thead>
+        <tbody class="govuk-table__body">
+          {% for row in rows %}
+            <tr class="govuk-table__row">
+              <td class="govuk-table__cell">{{ row.chemistry }}</td>
+              <td class="govuk-table__cell govuk-table__cell--numeric">{{ row.current }}</td>
+              <td class="govuk-table__cell govuk-table__cell--numeric">{{ row.earlier }}</td>
+              <td class="govuk-table__cell govuk-table__cell--numeric">{{ row.change }}</td>
+            </tr>
+          {% endfor %}
+          <tr class="govuk-table__row">
+            <th class="govuk-table__header" scope="row">Total</th>
+            <td class="govuk-table__cell govuk-table__cell--numeric govuk-!-font-weight-bold">{{ total.current }}</td>
+            <td class="govuk-table__cell govuk-table__cell--numeric govuk-!-font-weight-bold">{{ total.earlier }}</td>
+            <td class="govuk-table__cell govuk-table__cell--numeric govuk-!-font-weight-bold">{{ total.change }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

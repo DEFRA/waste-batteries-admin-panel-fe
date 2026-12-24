@@ -1,11 +1,8 @@
 import Boom from '@hapi/boom'
 
 import { callerOf } from '#/server/cases/caller.js'
-import {
-  organisationIdOf,
-  organisationNameOf,
-  statusOf
-} from '#/server/cases/case-display.js'
+import { organisationIdOf, statusOf } from '#/server/cases/case-display.js'
+import { schemeNameOf } from '#/server/cases/case-submission.js'
 import {
   assignCasesToCaller,
   maxCasesPerChange,
@@ -167,7 +164,7 @@ function rowViewModel(caseItem, index) {
     caseId: caseItem.id,
     href: casePath(caseItem.id),
     checkboxId: `select-case-${index + 1}`,
-    organisationName: organisationNameOf(caseItem),
+    organisationName: schemeNameOf(caseItem),
     organisationId: organisationIdOf(caseItem),
     submittedAt: caseItem.submittedAt,
     status: statusOf(caseItem)
