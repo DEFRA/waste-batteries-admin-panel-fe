@@ -63,4 +63,14 @@ describe('#reloadWhenChecked', () => {
     expect(fetch).toHaveBeenCalledWith('')
     expect(reload).toHaveBeenCalledOnce()
   })
+
+  test('Should not check again while a check is still running', async () => {
+    onPage(true)
+    const fetch = serve(() => new Promise(() => {}))
+
+    reloadWhenChecked()
+    await vi.advanceTimersByTimeAsync(checkEveryMs * 5)
+
+    expect(fetch).toHaveBeenCalledOnce()
+  })
 })

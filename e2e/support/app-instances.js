@@ -4,6 +4,7 @@
 
 import { entraStub } from './entra-stub.js'
 import { obligationsStub } from './obligations-stub.js'
+import { submitStub } from './submit-stub.js'
 
 function instance(port, env = {}) {
   return {
@@ -26,6 +27,7 @@ function instance(port, env = {}) {
       ENTRA_DISCOVERY_URI: entraStub.discoveryUri,
       ENTRA_CLIENT_SECRET: 'local-client-secret',
       OBLIGATIONS_API_URL: obligationsStub.url,
+      SUBMIT_API_URL: submitStub.url,
       ...env
     }
   }

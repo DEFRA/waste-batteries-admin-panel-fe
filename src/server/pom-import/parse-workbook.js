@@ -18,7 +18,7 @@ import { readFirstSheet } from './read-xlsx.js'
 
 /**
  * @typedef {'Quarter 1' | 'Quarter 2' | 'Quarter 3' | 'Quarter 4'} Quarter
- * @typedef {'lead acid' | 'nickel cadmium' | 'other'} Chemistry
+ * @typedef {'Lead-acid' | 'Nickel-cadmium' | 'Other'} Chemistry
  * @typedef {'Lead Acid Tonnes' | 'Nickel Cadium Tonnes' | 'Other Tonnes'} TonnesColumn
  *
  * @typedef {object} PomRequest
@@ -48,7 +48,7 @@ import { readFirstSheet } from './read-xlsx.js'
  *   | { code: 'INVALID_YEAR', row: number, value: string, message: string }
  *   | { code: 'INVALID_QUARTER', row: number, value: string, message: string }} RowError
  *
- * @typedef {{ ok: true, submissions: PomRequest[] }
+ * @typedef {{ ok: true, submissions: PomRequest[], rows: number[] }
  *   | { ok: false, errors: Array<FileError | RowError> }} ParseResult
  */
 
@@ -63,9 +63,9 @@ const columns = {
 
 /** @type {Array<{ column: TonnesColumn, chemistry: Chemistry }>} */
 const tonnesColumns = [
-  { column: 'Lead Acid Tonnes', chemistry: 'lead acid' },
-  { column: 'Nickel Cadium Tonnes', chemistry: 'nickel cadmium' },
-  { column: 'Other Tonnes', chemistry: 'other' }
+  { column: 'Lead Acid Tonnes', chemistry: 'Lead-acid' },
+  { column: 'Nickel Cadium Tonnes', chemistry: 'Nickel-cadmium' },
+  { column: 'Other Tonnes', chemistry: 'Other' }
 ]
 
 const requiredColumns = [
@@ -290,6 +290,7 @@ export async function parseWorkbook(buffer) {
 
   const errors = []
   const submissions = []
+  const submissionRows = [] // The spreadsheet row of each submission
   const firstRowByKey = new Map()
 
   for (const [rowNumber, cells] of rows) {
@@ -310,6 +311,7 @@ export async function parseWorkbook(buffer) {
     )
 
     submissions.push(result.submission)
+    submissionRows.push(rowNumber)
   }
 
   if (errors.length) {
@@ -327,5 +329,5 @@ export async function parseWorkbook(buffer) {
       ]
     }
   }
-  return { ok: true, submissions }
+  return { ok: true, submissions, rows: submissionRows }
 }

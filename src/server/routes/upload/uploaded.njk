@@ -1,17 +1,37 @@
 {% extends 'layouts/page.njk' %}
 
 {% from "govuk/components/panel/macro.njk" import govukPanel %}
+{% from "govuk/components/table/macro.njk" import govukTable %}
 
 {% block content %}
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
       {{ govukPanel({ titleText: heading, text: filename }) }}
 
-      <h2 class="govuk-heading-m">What happens next</h2>
-      <p class="govuk-body">The file passed the virus check and has no errors, so it is ready to import. Its data has not been imported yet.</p>
+      <p class="govuk-body">{{ created }} {{ "submission" if created == 1 else "submissions" }} created and {{ amended }} amended.</p>
+
+      <h2 class="govuk-heading-m">Indicative obligations</h2>
+      <p class="govuk-body">These are recalculated from the new figures. This can take a minute.</p>
+      <ul class="govuk-list">
+        {% for link in obligations %}
+          <li><a class="govuk-link" href="{{ link.href }}">{{ link.text }}</a></li>
+        {% endfor %}
+      </ul>
+
       <p class="govuk-body"><a class="govuk-link" href="/upload">Upload another file</a></p>
     </div>
   </div>
 
-  {% include "partials/pom-import-result.njk" %}
+  <h2 class="govuk-heading-l">Submissions</h2>
+  {{ govukTable({
+    head: [
+      { text: "Row" },
+      { text: "Company" },
+      { text: "BPRN" },
+      { text: "Year" },
+      { text: "Quarter" },
+      { text: "Outcome" }
+    ],
+    rows: outcomeRows
+  }) }}
 {% endblock %}

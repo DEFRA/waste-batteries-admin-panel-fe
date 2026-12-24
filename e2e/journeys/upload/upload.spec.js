@@ -45,6 +45,27 @@ test.describe('Upload', { tag: '@upload' }, () => {
       page.getByRole('heading', { name: 'File uploaded' })
     ).toBeVisible()
     await expect(page.getByText('workbook.xlsx')).toBeVisible()
+    await expect(page.getByRole('table')).toContainText('Harbour Cells Ltd')
+    await expect(
+      page.getByRole('link', { name: 'BatteryBack 2025' })
+    ).toHaveAttribute('href', '/obligations/2025/000000000000000000000001')
+  })
+
+  test('amends every row when the same file is uploaded again', async ({
+    page
+  }) => {
+    const file = { name: 'workbook.xlsx', mimeType: xlsx, buffer: workbook }
+    await upload(page, file)
+    await expect(
+      page.getByRole('heading', { name: 'File uploaded' })
+    ).toBeVisible()
+
+    await page.getByRole('link', { name: 'Upload another file' }).click()
+    await upload(page, file)
+
+    await expect(
+      page.getByText('0 submissions created and 7 amended')
+    ).toBeVisible()
   })
 
   for (const { name, file, error } of [
